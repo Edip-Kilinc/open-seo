@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ProjectPageHeader } from "@/client/features/projects/ProjectPageHeader";
 import { ProjectContextPage } from "@/client/features/projects/project-context/ProjectContextPage";
+import { BrandMemoryNotesCard } from "@/client/features/alerts/BrandMemoryNotesCard";
 import { pageHead } from "@/client/lib/pageHead";
 import { PersonasSection } from "@/client/features/personas/PersonasSection"; // Fork (personas)
 
@@ -18,6 +19,8 @@ function ProjectContextRoute() {
 
         <ProjectContextPage projectId={projectId} />
         <PersonasSection projectId={projectId} />
+
+        <BrandMemoryNotesCard projectId={projectId} />
       </div>
     </div>
   );

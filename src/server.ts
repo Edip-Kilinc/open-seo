@@ -353,6 +353,12 @@ export default {
           await import("@/server/features/report-schedules/ReportScheduleService");
         await ReportScheduleService.runDueSchedules();
       }),
+      // Fork (alerts): evaluate rules, queue digests, deliver webhooks.
+      withPgClient(async () => {
+        const { AlertService } =
+          await import("@/server/features/alerts/AlertService");
+        await AlertService.runTick();
+      }),
     ]);
     for (const result of checks)
       if (result.status === "rejected") throw result.reason;

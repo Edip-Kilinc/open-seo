@@ -5,6 +5,7 @@ import {
   index,
   integer,
   real,
+  primaryKey,
 } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 import { organization } from "./better-auth-schema";
@@ -317,3 +318,117 @@ export const aiTrackerForkSettings = sqliteTable("ai_tracker_fork_settings", {
     .notNull()
     .default(true),
 });
+// Fork (alerts): signed webhooks per organization. The signing secret is
+// encrypted with BETTER_AUTH_SECRET (HMAC needs it at send time) and never
+// returned to the client after creation. Managed only in the UI, not via MCP.
+export const orgWebhooks = sqliteTable(
+  "org_webhooks",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    url: text("url").notNull(),
+    encryptedSecret: text("encrypted_secret").notNull(),
+    enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`(current_timestamp)`),
+  },
+  (table) => [index("org_webhooks_org_idx").on(table.organizationId)],
+);
+
+// Which event types (`alert.<kind>`, `digest.weekly`) a webhook receives.
+export const orgWebhookEvents = sqliteTable(
+  "org_webhook_events",
+  {
+    webhookId: text("webhook_id")
+      .notNull()
+      .references(() => orgWebhooks.id, { onDelete: "cascade" }),
+    eventType: text("event_type").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.webhookId, table.eventType] })],
+);
+
+// One rule per project and kind.
+export const alertRules = sqliteTable(
+  "alert_rules",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    threshold: real("threshold").notNull(),
+    cadence: text("cadence", {
+      enum: ["instant", "daily", "weekly"],
+    }).notNull(),
+    enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
+    lastEvaluatedAt: text("last_evaluated_at"),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`(current_timestamp)`),
+  },
+  (table) => [
+    uniqueIndex("alert_rules_project_kind_idx").on(table.projectId, table.kind),
+  ],
+);
+
+// What a rule found (or a weekly digest), queued for webhook delivery. The
+// dedupe key (e.g. the AI run id) keeps one condition from alerting twice.
+export const alertEvents = sqliteTable(
+  "alert_events",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    ruleId: text("rule_id").references(() => alertRules.id, {
+      onDelete: "set null",
+    }),
+    type: text("type").notNull(),
+    dedupeKey: text("dedupe_key").notNull(),
+    payload: text("payload").notNull(),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`(current_timestamp)`),
+    deliveredAt: text("delivered_at"),
+    attempts: integer("attempts").notNull().default(0),
+    nextAttemptAt: text("next_attempt_at"),
+    lastError: text("last_error"),
+  },
+  (table) => [
+    uniqueIndex("alert_events_dedupe_idx").on(
+      table.projectId,
+      table.type,
+      table.dedupeKey,
+    ),
+    index("alert_events_due_idx").on(table.deliveredAt, table.nextAttemptAt),
+  ],
+);
+
+// Fork (brand memory): agents propose one-sentence notes; only notes a person
+// accepted reach get_brand_memory.
+export const brandMemoryNotes = sqliteTable(
+  "brand_memory_notes",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    note: text("note").notNull(),
+    origin: text("origin", {
+      enum: ["user_correction", "agent", "review"],
+    }).notNull(),
+    sourceRef: text("source_ref"),
+    status: text("status", { enum: ["proposed", "accepted", "rejected"] })
+      .notNull()
+      .default("proposed"),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`(current_timestamp)`),
+  },
+  (table) => [
+    index("brand_memory_notes_project_idx").on(table.projectId, table.status),
+  ],
+);

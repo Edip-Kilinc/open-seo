@@ -135,6 +135,33 @@ from GA4. Everything else follows upstream.
   `docker compose -f compose.yaml -f compose.pdf.yaml up -d` adds the
   container (JavaScript off, Chromium limited to the uploaded file) and passes
   `GOTENBERG_URL` through `init`.
+- Alerts and webhooks: signed webhooks per organization (Settings →
+  Organization, admins/owners only, never via MCP). https only, SSRF-checked
+  with `normalizeAndValidateStartUrl` on save and again before every send,
+  sent through `publicFetch` without following redirects. The signing secret
+  is shown once and stored encrypted with `BETTER_AUTH_SECRET` (HMAC needs it
+  at send time, so a hash cannot work). Headers: `X-OpenSEO-Event-Id`,
+  `X-OpenSEO-Timestamp`, `X-OpenSEO-Signature` = hex HMAC-SHA256 of
+  `${timestamp}.${body}`; receivers reject timestamps older than 5 minutes
+  (`verifyWebhook` in `src/server/features/alerts/webhookSignature.ts` is the
+  reference). Per project one `alert_rules` row per kind (`ai_visibility_drop`,
+  `competitor_gain`, `rank_drop`, `gsc_drop`, `ai_crawler_spike`); the
+  5-minute cron evaluates due rules (instant = hourly, daily, weekly) on
+  stored data (GSC via its free API), writes `alert_events` deduped per data
+  point, queues `digest.weekly` per project (last week's events + KPIs) for
+  orgs subscribed to it, and delivers with backoff (1 m, 5 m, 30 m, 2 h,
+  12 h, then gives up). Delivery is at-least-once: dedupe on `event_id`. Before
+  each send the event's project is re-checked against the webhook's org.
+  New kinds: add to `src/shared/fork-alerts.ts` and `alertEvaluators.ts`.
+  UI: Alerts card on project Settings → Integrations (on/off per kind;
+  thresholds and cadence via MCP `save_alert_rule`).
+- Brand memory: project-context custom sections `custom:brand-voice`,
+  `custom:brand-rules`, `custom:brand-visual` (written with the existing
+  context tools, 4,000 characters each) plus `brand_memory_notes` that agents
+  propose and a person accepts or rejects on the project Context page. MCP
+  tools `list_alert_rules`, `save_alert_rule`, `list_alert_events`,
+  `get_brand_memory` (sections + accepted notes only),
+  `propose_brand_memory_note`.
 
 Fork-only files (no upstream conflicts):
 
@@ -173,6 +200,10 @@ Fork-only files (no upstream conflicts):
   `src/client/features/reports/ForkReportSchedules.tsx`,
   `src/routes/api/fork/reports.$id.pdf.ts`, `src/routes/api/fork/report-logo.ts`,
   `drizzle/sqlite/9007_fork_report_schedules.sql`, `deploy/standalone/compose.pdf.yaml`
+- `src/server/features/alerts/*`, `src/server/features/brand-memory/*`,
+  `src/shared/fork-alerts.ts`, `src/serverFunctions/forkAlerts.ts`,
+  `src/server/mcp/tools/fork-alerts-brand-memory.ts`, `src/client/features/alerts/*`,
+  `drizzle/sqlite/9008_fork_alerts.sql`
 - `.github/workflows/fork-image.yml`, `FORK.md`
 - `src/server/lib/dataforseo/fork-serp-questions.ts` (+ test),
   `src/server/features/ai-visibility/fork/promptResearchSerp.ts`,
@@ -207,6 +238,11 @@ Small edits in upstream files (where merge conflicts can appear):
 - `src/env.d.ts`, `scripts/celld/runtime/configure.mjs`: `GOTENBERG_URL`
 - `src/server.ts`: Clarity snapshot call in the daily cron branch, report
   schedule call in the 5-minute branch
+  `serverLogDaily`, `orgWebhooks`, `orgWebhookEvents`, `alertRules`,
+  `alertEvents`, `brandMemoryNotes` appended
+- `src/db/schema.ts`: the three fork tables in the export list
+- `src/server.ts`: Clarity snapshot call in the daily cron branch,
+  `AlertService.runTick()` in the 5-minute branch
 - `src/server/mcp/server.ts`: import + `register(...)` per fork tool
 - `src/server/lib/setup-status.ts`: `checkBing()`, `checkClarity()`, `checkServerLogs()`
 - `src/client/navigation/items.ts`, `src/client/features/dashboard/DashboardPage.tsx`,
@@ -231,6 +267,9 @@ Small edits in upstream files (where merge conflicts can appear):
   `getGoogleAnalyticsAiReferralsTool`
 - `src/server/everyapp/tools.test.ts`: tool count +6
 - `src/server/everyapp/tools.test.ts`: tool count +8
+- `src/server/everyapp/tools.test.ts`: tool count +10
+- `src/routes/_app/settings/organization.tsx` (`WebhookSettings`),
+  `src/routes/_app/p/$projectId/context.tsx` (`BrandMemoryNotesCard`)
 - `src/client/features/backlinks/BacklinksPage.tsx`: `BingBacklinksCard` above the results
 - Sentiment: `aiMatchSentiment`, `aiTrackerForkSettings` appended to both
   `gsc.schema.ts` files and the `src/db/schema.ts` export list;

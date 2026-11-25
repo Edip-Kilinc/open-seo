@@ -53,6 +53,13 @@ import {
   listReportSchedulesTool,
   saveReportScheduleTool,
 } from "@/server/mcp/tools/fork-report-schedules";
+import {
+  getBrandMemoryTool,
+  listAlertEventsTool,
+  listAlertRulesTool,
+  proposeBrandMemoryNoteTool,
+  saveAlertRuleTool,
+} from "@/server/mcp/tools/fork-alerts-brand-memory";
 import { getBingBacklinksTool } from "@/server/mcp/tools/get-bing-backlinks";
 import { getBacklinksOverviewTool } from "@/server/mcp/tools/get-backlinks-overview";
 import { getBacklinksProfileTool } from "@/server/mcp/tools/get-backlinks-profile";
@@ -350,6 +357,11 @@ export function registerOpenSeoTools(
   register(listReportSchedulesTool);
   register(saveReportScheduleTool);
   register(listDueReportsTool);
+  register(listAlertRulesTool);
+  register(saveAlertRuleTool);
+  register(listAlertEventsTool);
+  register(getBrandMemoryTool);
+  register(proposeBrandMemoryNoteTool);
   register(getBingBacklinksTool);
   register(listGoogleAnalyticsPropertiesTool);
   register(setGoogleAnalyticsPropertyTool);
