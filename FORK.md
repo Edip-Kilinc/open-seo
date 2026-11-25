@@ -41,6 +41,13 @@ GA4 events (not only key events). Everything else follows upstream.
   script (keep both in step). The runtime itself cannot use SSH, so the
   script runs on a host with access to the logs (see the script's header).
 
+- Prompt Research outside US English: LLM Mentions has ChatGPT prompt data
+  only for US English, so trackers in other markets read Google "People also
+  ask" questions (organic live SERP, `people_also_ask_click_depth: 2`) for the
+  tracker's location and language. Same relevance filter, cache and billing;
+  about $0.005 per keyword for the SERP read instead of the ~$0.20 LLM
+  Mentions search. Spec: `docs/maintainers/specs/fork-prompt-research-markets.md`.
+
 Fork-only files (no upstream conflicts):
 
 - `src/server/lib/bingClient.ts`
@@ -62,6 +69,9 @@ Fork-only files (no upstream conflicts):
   `src/routes/_app/p/$projectId/server-logs.tsx`, `src/routes/api/fork/server-logs.ts`,
   `scripts/fork/server-logs.py`, `drizzle/sqlite/9002_fork_server_logs.sql`
 - `.github/workflows/fork-image.yml`, `FORK.md`
+- `src/server/lib/dataforseo/fork-serp-questions.ts` (+ test),
+  `src/server/features/ai-visibility/fork/promptResearchSerp.ts`,
+  `src/shared/fork-prompt-research.ts`, `docs/maintainers/specs/fork-*.md`
 
 Small edits in upstream files (where merge conflicts can appear):
 
@@ -80,6 +90,15 @@ Small edits in upstream files (where merge conflicts can appear):
 - `src/server/mcp/tools/google-analytics-tools.ts`: `getGoogleAnalyticsEventsTool`
 - `src/server/everyapp/tools.test.ts`: tool count +5
 - `src/client/features/backlinks/BacklinksPage.tsx`: `BingBacklinksCard` above the results
+
+- `src/server/lib/dataforseo/client.ts`: `aiSearch.serpQuestions` entry and a
+  file-level `max-lines` disable (the entry pushes it past 400)
+- `src/server/features/ai-visibility/services/aiPromptResearch.ts`: tracker
+  market instead of the US constants, `loadSerpResearch` branch in
+  `loadPrompts`, "ChatGPT or Google" in the relevance prompt
+- `src/client/features/ai-visibility/PromptResearchPage.tsx`: market-aware cost note
+- `src/server/mcp/tools/ai-visibility-tools.ts`, `src/server/features/sam/openseo-fact-sheet.md`:
+  one sentence each on non-US markets
 
 ## Migration
 

@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- fork: one aiSearch.serpQuestions entry pushes past 400 (FORK.md) */
 import type { CreditFeature } from "@/shared/billing-credit-features";
 import { creditsForProviderUsd } from "@/shared/billing";
 import {
@@ -48,6 +49,10 @@ import {
   type SerpReadsQuery,
   postRankCheckTasks,
 } from "@/server/lib/dataforseo/serp";
+import {
+  fetchSerpQuestions,
+  serpQuestionsUsd,
+} from "@/server/lib/dataforseo/fork-serp-questions";
 import { fetchLighthouseResult } from "@/server/lib/dataforseo/lighthouse";
 import {
   fetchLlmAggregatedMetrics,
@@ -293,6 +298,13 @@ export function createDataforseoClient(customer: BillingCustomerContext) {
       ),
     },
     aiSearch: {
+      // Fork: Prompt Research outside US English (FORK.md).
+      serpQuestions: meter(
+        customer,
+        fetchSerpQuestions,
+        serpQuestionsUsd,
+        "ai_citations",
+      ),
       mentionsSearch: meter(
         customer,
         fetchLlmMentionsSearch,

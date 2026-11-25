@@ -1,3 +1,4 @@
+import { usesGoogleQuestions } from "@/shared/fork-prompt-research";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -85,6 +86,7 @@ export function PromptResearchPage({
             key={`search:${keyword ?? ""}`}
             projectId={projectId}
             keyword={keyword}
+            googleQuestions={usesGoogleQuestions(state.tracker)}
           />
           {keyword ? (
             <PromptResearchKeyword
@@ -177,9 +179,11 @@ function KeywordList({ projectId }: { projectId: string }) {
 function KeywordSearch({
   projectId,
   keyword,
+  googleQuestions,
 }: {
   projectId: string;
   keyword: string | undefined;
+  googleQuestions: boolean;
 }) {
   const navigate = useNavigate();
   const [draft, setDraft] = useState(keyword ?? "");
@@ -205,7 +209,9 @@ function KeywordSearch({
           id="ai-keyword-research-cost"
           className="text-xs text-muted-foreground"
         >
-          About $0.25 in credits per keyword.
+          {googleQuestions
+            ? "Google questions for your tracker's market. About $0.02 in credits per keyword."
+            : "About $0.25 in credits per keyword."}
         </p>
       }
     >
