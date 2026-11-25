@@ -7,6 +7,7 @@ import { IndexNowSettings } from "@/client/features/settings/IndexNowSettings";
 import { BingSettings } from "@/client/features/bing/BingSettings";
 import { ClaritySettings } from "@/client/features/clarity/ClaritySettings";
 import { ServerLogSettings } from "@/client/features/server-logs/ServerLogSettings";
+import { AlertRulesCard } from "@/client/features/alerts/AlertRulesCard";
 
 export const Route = createFileRoute(
   "/_app/p/$projectId/settings/integrations",
@@ -44,6 +45,8 @@ function ProjectIntegrationsRoute() {
       <ClaritySettings projectId={projectId} />
 
       <ServerLogSettings projectId={projectId} />
+
+      <AlertRulesCard projectId={projectId} />
 
       <IndexNowSettings projectId={projectId} />
 

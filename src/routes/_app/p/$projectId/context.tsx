@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ProjectPageHeader } from "@/client/features/projects/ProjectPageHeader";
 import { ProjectContextPage } from "@/client/features/projects/project-context/ProjectContextPage";
+import { BrandMemoryNotesCard } from "@/client/features/alerts/BrandMemoryNotesCard";
 import { pageHead } from "@/client/lib/pageHead";
 
 export const Route = createFileRoute("/_app/p/$projectId/context")({
@@ -16,6 +17,8 @@ function ProjectContextRoute() {
         <ProjectPageHeader projectId={projectId} title="Context" />
 
         <ProjectContextPage projectId={projectId} />
+
+        <BrandMemoryNotesCard projectId={projectId} />
       </div>
     </div>
   );
