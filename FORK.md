@@ -91,6 +91,13 @@ visibility answers. Everything else follows upstream.
   finalize) are not checked. MCP tools `list_project_facts`,
   `save_project_fact`, `list_fact_findings`.
 
+- Prompt Research outside US English: LLM Mentions has ChatGPT prompt data
+  only for US English, so trackers in other markets read Google "People also
+  ask" questions (organic live SERP, `people_also_ask_click_depth: 2`) for the
+  tracker's location and language. Same relevance filter, cache and billing;
+  about $0.005 per keyword for the SERP read instead of the ~$0.20 LLM
+  Mentions search. Spec: `docs/maintainers/specs/fork-prompt-research-markets.md`.
+
 Fork-only files (no upstream conflicts):
 
 - `src/server/lib/bingClient.ts`
@@ -122,6 +129,9 @@ Fork-only files (no upstream conflicts):
   `src/routes/_app/p/$projectId/ai-visibility/fact-check.tsx`,
   `drizzle/sqlite/9006_fork_fact_check.sql`
 - `.github/workflows/fork-image.yml`, `FORK.md`
+- `src/server/lib/dataforseo/fork-serp-questions.ts` (+ test),
+  `src/server/features/ai-visibility/fork/promptResearchSerp.ts`,
+  `src/shared/fork-prompt-research.ts`, `docs/maintainers/specs/fork-*.md`
 
 Small edits in upstream files (where merge conflicts can appear):
 
@@ -171,6 +181,15 @@ Small edits in upstream files (where merge conflicts can appear):
   `src/server/mcp/tools/ai-visibility-output-schemas.ts` (two fields);
   `TrackingCostReview.tsx`, `PromptInventory.tsx`, `PromptList.tsx`,
   `PromptAnalysis.tsx` (one entry each)
+
+- `src/server/lib/dataforseo/client.ts`: `aiSearch.serpQuestions` entry and a
+  file-level `max-lines` disable (the entry pushes it past 400)
+- `src/server/features/ai-visibility/services/aiPromptResearch.ts`: tracker
+  market instead of the US constants, `loadSerpResearch` branch in
+  `loadPrompts`, "ChatGPT or Google" in the relevance prompt
+- `src/client/features/ai-visibility/PromptResearchPage.tsx`: market-aware cost note
+- `src/server/mcp/tools/ai-visibility-tools.ts`, `src/server/features/sam/openseo-fact-sheet.md`:
+  one sentence each on non-US markets
 
 ## Migration
 
