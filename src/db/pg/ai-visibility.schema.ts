@@ -175,3 +175,70 @@ export const aiMatches = pgTable(
     ),
   ],
 );
+
+// Fork (fact check): see src/db/ai-visibility.schema.ts.
+const isoNow = sql`to_char(now() AT TIME ZONE 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
+
+export const projectFacts = pgTable(
+  "project_facts",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    category: text("category", {
+      enum: [
+        "pricing",
+        "hours",
+        "location",
+        "service",
+        "company",
+        "contact",
+        "other",
+      ],
+    }).notNull(),
+    statement: text("statement").notNull(),
+    sourceUrl: text("source_url"),
+    updatedAt: text("updated_at").notNull().default(isoNow),
+  },
+  (t) => [index("project_facts_project_idx").on(t.projectId)],
+);
+
+export const aiFactFindings = pgTable(
+  "ai_fact_findings",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    observationId: text("observation_id")
+      .notNull()
+      .references(() => aiObservations.id, { onDelete: "cascade" }),
+    factId: text("fact_id")
+      .notNull()
+      .references(() => projectFacts.id, { onDelete: "cascade" }),
+    quote: text("quote").notNull(),
+    explanation: text("explanation").notNull(),
+    status: text("status", { enum: ["open", "fixed", "ignored"] })
+      .notNull()
+      .default("open"),
+    createdAt: text("created_at").notNull().default(isoNow),
+  },
+  (t) => [
+    uniqueIndex("ai_fact_findings_observation_fact_idx").on(
+      t.observationId,
+      t.factId,
+    ),
+    index("ai_fact_findings_project_idx").on(t.projectId, t.createdAt),
+  ],
+);
+
+export const aiTrackerFactCheck = pgTable("ai_tracker_fact_check", {
+  trackerId: text("tracker_id")
+    .primaryKey()
+    .references(() => aiTrackers.id, { onDelete: "cascade" }),
+  projectId: text("project_id")
+    .notNull()
+    .references(() => projects.id, { onDelete: "cascade" }),
+  enabled: boolean("enabled").notNull().default(false),
+});

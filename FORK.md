@@ -73,6 +73,23 @@ visibility answers. Everything else follows upstream.
   `AI_SENTIMENT_USD_PER_ANSWER` (0.001 $) per answer, shown as its own line.
   UI: "Sentiment" column in the prompt table, summary above it and on the
   prompt page.
+- Fact check for AI answers (AI Visibility → "Fact Check",
+  `/p/$projectId/ai-visibility/fact-check`). Facts per project in
+  `project_facts` (category + one sentence + optional source URL), entered by
+  hand or via "Suggest facts" (one OpenRouter call from project context and
+  key pages; nothing is saved until confirmed). Switch per tracker in
+  `ai_tracker_fact_check` (no row = off). After `finalize`, the workflow step
+  `fact-check` (`src/server/features/ai-visibility/fork/factCheckStep.ts`)
+  sends each answer of the run that mentions the own brand to one OpenRouter
+  call that extracts brand claims with literal quotes and compares them with
+  the project's facts. Only contradictions are stored in `ai_fact_findings`
+  (status open/fixed/ignored); quotes not literally in the answer and fact
+  ids not in the passed list are dropped. No facts means no call and no cost.
+  Spend is billed via `withResearchAdmission`/`billResearchSpend` (no-op on
+  self-host). The cost estimate shows `factCheckCostUsd` (upper bound
+  $0.002 per answer) when the switch is on. Late answers (read after
+  finalize) are not checked. MCP tools `list_project_facts`,
+  `save_project_fact`, `list_fact_findings`.
 
 Fork-only files (no upstream conflicts):
 
@@ -99,6 +116,11 @@ Fork-only files (no upstream conflicts):
   `src/server/mcp/tools/fork-personas.ts`, `drizzle/sqlite/9003_fork_personas.sql`
 - `src/server/features/ai-visibility/fork/*`, `src/shared/ai-sentiment.ts`,
   `src/client/features/ai-visibility/fork/*`, `drizzle/sqlite/9004_fork_sentiment.sql`
+- `src/server/features/ai-visibility/fork/*`, `src/serverFunctions/factCheck.ts`,
+  `src/shared/fact-check.ts`, `src/server/mcp/tools/fork-fact-check.ts`,
+  `src/client/features/ai-visibility/fork/*`,
+  `src/routes/_app/p/$projectId/ai-visibility/fact-check.tsx`,
+  `drizzle/sqlite/9006_fork_fact_check.sql`
 - `.github/workflows/fork-image.yml`, `FORK.md`
 
 Small edits in upstream files (where merge conflicts can appear):
@@ -108,6 +130,15 @@ Small edits in upstream files (where merge conflicts can appear):
   `serverLogDaily`, `projectPersonas`, `aiPromptMeta`, `aiPromptTags`,
   `aiPromptTagAssignments` appended (plus an `aiPrompts` import)
 - `src/db/schema.ts`: the fork tables in the export list
+  `serverLogDaily` appended
+- `src/db/schema.ts`: the fork tables in the export list
+- `src/db/ai-visibility.schema.ts`, `src/db/pg/ai-visibility.schema.ts`:
+  `projectFacts`, `aiFactFindings`, `aiTrackerFactCheck` appended
+- `src/server/workflows/AiVisibilityWorkflow.ts`: `fact-check` step after
+  `finalize`; `AiVisibilityWorkflow.test.ts` mocks it
+- `src/server/features/ai-visibility/services/aiVisibilityCost.ts`,
+  `src/shared/ai-visibility.ts` (`AiCostEstimate.factCheckCostUsd`),
+  `src/client/features/ai-visibility/TrackingCostReview.tsx`: fact check cost line
 - `src/server.ts`: Clarity snapshot call in the daily cron branch
 - `src/server/mcp/server.ts`: import + `register(...)` per fork tool
 - `src/server/lib/setup-status.ts`: `checkBing()`, `checkClarity()`, `checkServerLogs()`
@@ -126,6 +157,7 @@ Small edits in upstream files (where merge conflicts can appear):
   (`...promptMetaFilterShape` in `aiResultsSchema`),
   `src/client/features/ai-visibility/PromptList.tsx` (filter bar + meta table),
   `src/routes/_app/p/$projectId/context.tsx` (`PersonasSection`)
+- `src/server/everyapp/tools.test.ts`: tool count +8
 - `src/client/features/backlinks/BacklinksPage.tsx`: `BingBacklinksCard` above the results
 - Sentiment: `aiMatchSentiment`, `aiTrackerForkSettings` appended to both
   `gsc.schema.ts` files and the `src/db/schema.ts` export list;
@@ -142,7 +174,7 @@ Small edits in upstream files (where merge conflicts can appear):
 
 ## Migration
 
-The SQLite migrations are hand-written and numbered `9000_…` to `9004_…` so it never
+The SQLite migrations are hand-written and numbered `9000_…` to `9006_…` so it never
 collides with an upstream name. D1/celld apply every file not yet applied, so
 later upstream migrations (`0069_…`) still run. It is not in drizzle's
 `meta/_journal.json`; do not run `pnpm db:generate` in the fork without

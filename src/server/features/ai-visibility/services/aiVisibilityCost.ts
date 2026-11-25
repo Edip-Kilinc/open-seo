@@ -20,6 +20,8 @@ import { AI_SENTIMENT_USD_PER_ANSWER } from "@/shared/ai-sentiment";
 import type { EstimateAiCostInput } from "@/types/schemas/ai-visibility";
 import { projectPatch } from "./aiVisibilityMutation";
 import { hasDataforseoAccess } from "@/server/lib/provider-access";
+import { FactCheckService } from "../fork/factCheck";
+import { FACT_CHECK_USD_PER_ANSWER } from "@/shared/fact-check";
 
 /**
  * Raw DataForSEO USD for one answer. Claude and Perplexity always use the
@@ -77,7 +79,14 @@ export async function estimateCost(
   const scheduleInterval =
     input.scheduleInterval ?? current?.tracker.scheduleInterval ?? "weekly";
   const checksPerMonth = scheduledChecksPerMonth(scheduleInterval);
+  // Fork (fact check): only answers naming the brand are checked, so this is
+  // an upper bound, billed at OpenRouter's actual cost.
+  const factCheckCostUsd =
+    current && (await FactCheckService.isEnabled(current.tracker.id))
+      ? Math.round(answers.length * FACT_CHECK_USD_PER_ANSWER * 1e6) / 1e6
+      : 0;
   return {
+    factCheckCostUsd,
     promptCount: scope.prompts.length,
     engineCount: scope.engines.length,
     observations: answers.length,
@@ -99,6 +108,11 @@ export async function estimateCost(
       ...(liveEngines.length
         ? [
             `${liveEngines.map((e) => AI_ENGINE_LABELS[e]).join(" and ")} ${liveEngines.length === 1 ? "uses" : "use"} live API pricing, which costs more per answer.`,
+          ]
+        : []),
+      ...(factCheckCostUsd
+        ? [
+            `Fact check is on: up to $${factCheckCostUsd.toFixed(3)} more per check for answers that mention your brand (OpenRouter, billed at actual cost).`,
           ]
         : []),
       ...(!(await hasDataforseoAccess())

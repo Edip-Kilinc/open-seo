@@ -180,3 +180,75 @@ export const aiMatches = sqliteTable(
     ),
   ],
 );
+
+// Fork (fact check): checkable one-sentence facts about the project's own
+// brand, confirmed by the user. See drizzle/sqlite/9006_fork_fact_check.sql.
+export const projectFacts = sqliteTable(
+  "project_facts",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    category: text("category", {
+      enum: [
+        "pricing",
+        "hours",
+        "location",
+        "service",
+        "company",
+        "contact",
+        "other",
+      ],
+    }).notNull(),
+    statement: text("statement").notNull(),
+    sourceUrl: text("source_url"),
+    updatedAt: text("updated_at")
+      .notNull()
+      .default(sql`(current_timestamp)`),
+  },
+  (t) => [index("project_facts_project_idx").on(t.projectId)],
+);
+
+// Fork (fact check): only answers that contradict a fact are stored.
+export const aiFactFindings = sqliteTable(
+  "ai_fact_findings",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    observationId: text("observation_id")
+      .notNull()
+      .references(() => aiObservations.id, { onDelete: "cascade" }),
+    factId: text("fact_id")
+      .notNull()
+      .references(() => projectFacts.id, { onDelete: "cascade" }),
+    quote: text("quote").notNull(),
+    explanation: text("explanation").notNull(),
+    status: text("status", { enum: ["open", "fixed", "ignored"] })
+      .notNull()
+      .default("open"),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`(current_timestamp)`),
+  },
+  (t) => [
+    uniqueIndex("ai_fact_findings_observation_fact_idx").on(
+      t.observationId,
+      t.factId,
+    ),
+    index("ai_fact_findings_project_idx").on(t.projectId, t.createdAt),
+  ],
+);
+
+// Fork (fact check): per-tracker switch, off by default (no row = off).
+export const aiTrackerFactCheck = sqliteTable("ai_tracker_fact_check", {
+  trackerId: text("tracker_id")
+    .primaryKey()
+    .references(() => aiTrackers.id, { onDelete: "cascade" }),
+  projectId: text("project_id")
+    .notNull()
+    .references(() => projects.id, { onDelete: "cascade" }),
+  enabled: integer("enabled", { mode: "boolean" }).notNull().default(false),
+});

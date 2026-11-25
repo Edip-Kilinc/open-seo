@@ -43,6 +43,11 @@ import {
   savePersonaTool,
   tagAiPromptsTool,
 } from "@/server/mcp/tools/fork-personas";
+import {
+  listFactFindingsTool,
+  listProjectFactsTool,
+  saveProjectFactTool,
+} from "@/server/mcp/tools/fork-fact-check";
 import { getBingBacklinksTool } from "@/server/mcp/tools/get-bing-backlinks";
 import { getBacklinksOverviewTool } from "@/server/mcp/tools/get-backlinks-overview";
 import { getBacklinksProfileTool } from "@/server/mcp/tools/get-backlinks-profile";
@@ -333,6 +338,9 @@ export function registerOpenSeoTools(
   register(savePersonaTool);
   register(generatePersonaPromptsTool);
   register(tagAiPromptsTool);
+  register(listProjectFactsTool);
+  register(saveProjectFactTool);
+  register(listFactFindingsTool);
   register(getBingBacklinksTool);
   register(listGoogleAnalyticsPropertiesTool);
   register(setGoogleAnalyticsPropertyTool);

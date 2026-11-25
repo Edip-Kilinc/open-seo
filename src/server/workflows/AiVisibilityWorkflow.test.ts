@@ -44,6 +44,10 @@ vi.mock("@/server/features/ai-visibility/services/aiVisibilityBilling", () => ({
 vi.mock("@/server/features/ai-visibility/fork/sentimentStep", () => ({
   classifyRunSentiment: vi.fn(),
 }));
+// Fork (fact check).
+vi.mock("@/server/features/ai-visibility/fork/factCheckStep", () => ({
+  runFactCheckStep: vi.fn(),
+}));
 vi.mock("./pgStep", () => ({
   pgStep: (
     _step: unknown,

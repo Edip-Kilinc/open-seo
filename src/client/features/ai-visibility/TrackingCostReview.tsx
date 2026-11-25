@@ -234,6 +234,12 @@ export function TrackingCostReview({
                   {`Plus up to ${aiMoney(cost.sentimentCostUsd)} per run for sentiment analysis (OpenRouter)`}
                 </FieldDescription>
               )}
+              {/* Fork (fact check). */}
+              {cost.factCheckCostUsd > 0 && (
+                <FieldDescription>
+                  {`Fact check on: up to ${aiMoney(cost.factCheckCostUsd)} more for answers that mention your brand`}
+                </FieldDescription>
+              )}
               {/* Pausing keeps the next check, so only a tracker never scheduled has none. */}
               {mode === "check" && tracker.nextCheckAt && (
                 <FieldDescription>

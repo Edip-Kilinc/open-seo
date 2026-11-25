@@ -14,6 +14,7 @@ import {
   MessageSquare,
   Search,
   SearchCheck,
+  ShieldCheck,
   TrendingUp,
 } from "lucide-react";
 import { linkOptions } from "@tanstack/react-router";
@@ -100,6 +101,11 @@ const projectNavItems = [
     icon: Search,
   },
   {
+    to: "/p/$projectId/ai-visibility/fact-check" as const,
+    label: "Fact Check",
+    icon: ShieldCheck,
+  },
+  {
     to: "/p/$projectId/prompt-explorer" as const,
     label: "Prompt Explorer",
     icon: MessageSquare,
@@ -167,6 +173,7 @@ export function getProjectNavGroups(projectId: string) {
         byPath("/p/$projectId/ai-visibility/research"),
         byPath("/p/$projectId/prompt-explorer"),
         byPath("/p/$projectId/ai-visibility"),
+        byPath("/p/$projectId/ai-visibility/fact-check"),
       ],
     },
     {

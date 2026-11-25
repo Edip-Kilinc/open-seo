@@ -22,6 +22,7 @@ import {
   settleAiRun,
   type AiPostedHold,
 } from "@/server/features/ai-visibility/services/aiVisibilityBilling";
+import { runFactCheckStep } from "@/server/features/ai-visibility/fork/factCheckStep";
 import { runAiResearchSetup } from "@/server/features/ai-visibility/services/aiResearchKeywords";
 import { classifyRunSentiment } from "@/server/features/ai-visibility/fork/sentimentStep";
 import type { BillingCustomerContext } from "@/server/billing/subscription";
@@ -258,6 +259,20 @@ export class AiVisibilityWorkflow extends WorkflowEntrypoint<
       });
     } catch (error) {
       return failRun(error);
+    }
+    // Fork (fact check): paid model calls, so one attempt; a failure never
+    // fails the run. Late answers are not checked.
+    try {
+      await pgStep(
+        step,
+        "fact-check",
+        { ...SINGLE_ATTEMPT, timeout: "15 minutes" },
+        () => runFactCheckStep(runId, customer),
+      );
+    } catch (error) {
+      console.warn(
+        `[ai-visibility] ${runId} fact-check: ${describeError(error)}`,
+      );
     }
     const lateUntil = event.timestamp.getTime() + LATE_READS_FOR_MS;
     for (let round = 1; pending.length > 0; round++) {
