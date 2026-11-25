@@ -105,6 +105,33 @@ from GA4. Everything else follows upstream.
   $0.002 per answer) when the switch is on. Late answers (read after
   finalize) are not checked. MCP tools `list_project_facts`,
   `save_project_fact`, `list_fact_findings`.
+- AEO tasks (AI Visibility → "AEO Tasks", `/p/$projectId/ai-visibility/tasks`).
+  Stage 1, free rules in `src/server/features/aeo-tasks/aeoTaskRules.ts`, one
+  function per type: `citation_gap`, `weak_prompt`, `missing_page`,
+  `refresh_page`, `third_party`, `fact_error` (open `ai_fact_findings`),
+  `negative_sentiment` (own brand, `ai_match_sentiment`). They read the
+  latest two runs, key pages, competitors and (daily only) GSC query+page rows
+  of the last 28 days. Candidates merge by `topic_key`; one task per
+  (project, topic_key) (unique index), so done/dismissed topics are never
+  reopened. Priority 0-100 = impact (prompts, persona prompts, GSC
+  impressions, engines) × feasibility per type; `priority_breakdown` (JSON
+  text) holds the parts, which add up to the priority. Runs as workflow step
+  `fork-aeo-tasks` after `fork-sentiment` (free, never fails the run) and in
+  the daily cron (`AeoTaskService.runDaily`), which also stores the mention
+  rate 4 weeks after a task was set to done (`mention_rate_before` is stored
+  on done). Stage 2: "Write steps for top 10" (top 10 open tasks not worded in
+  the last 7 days, one OpenRouter call, `AEO_FORMULATE_MAX_COST_USD` $0.05);
+  output that does not cite the task's own evidence ids is dropped. Stage 3:
+  "Create draft" per task (one call, `AEO_DRAFT_MAX_COST_USD` $0.20), Markdown
+  stored in `aeo_task_drafts`. Both need `maxCostUsd` and confirm the estimate
+  first; billed via `withResearchAdmission`/`billResearchSpend`. Tables
+  `aeo_tasks`, `aeo_task_evidence` (kind prompt/answer/source/gsc_query/
+  gsc_page/fact, ref_id or value), `aeo_task_drafts`, all with `project_id`.
+  MCP tools `list_aeo_tasks`, `get_aeo_task`, `update_aeo_task_status`,
+  `draft_aeo_task` (requires `maxCostUsd`). Not built: weekly stage 2 runs on
+  demand only (no unattended paid call); drafts do not fetch the cited pages
+  (URL and title only); `third_party` has no directory/portal classification;
+  open tasks whose condition went away are not closed automatically; no export.
 
 - Prompt Research outside US English: LLM Mentions has ChatGPT prompt data
   only for US English, so trackers in other markets read Google "People also
@@ -204,6 +231,11 @@ Fork-only files (no upstream conflicts):
   `src/shared/fork-alerts.ts`, `src/serverFunctions/forkAlerts.ts`,
   `src/server/mcp/tools/fork-alerts-brand-memory.ts`, `src/client/features/alerts/*`,
   `drizzle/sqlite/9008_fork_alerts.sql`
+- `src/server/features/aeo-tasks/*`, `src/serverFunctions/aeoTasks.ts`,
+  `src/shared/aeo-tasks.ts`, `src/server/mcp/tools/fork-aeo-tasks.ts`,
+  `src/client/features/aeo-tasks/*`,
+  `src/routes/_app/p/$projectId/ai-visibility/tasks.tsx`,
+  `drizzle/sqlite/9005_fork_aeo_tasks.sql`
 - `.github/workflows/fork-image.yml`, `FORK.md`
 - `src/server/lib/dataforseo/fork-serp-questions.ts` (+ test),
   `src/server/features/ai-visibility/fork/promptResearchSerp.ts`,
@@ -292,6 +324,12 @@ Small edits in upstream files (where merge conflicts can appear):
 - `src/client/features/ai-visibility/PromptResearchPage.tsx`: market-aware cost note
 - `src/server/mcp/tools/ai-visibility-tools.ts`, `src/server/features/sam/openseo-fact-sheet.md`:
   one sentence each on non-US markets
+- AEO tasks: `aeoTasks`, `aeoTaskEvidence`, `aeoTaskDrafts` appended to both
+  `gsc.schema.ts` files and the `src/db/schema.ts` export list;
+  `AiVisibilityWorkflow.ts` (step `fork-aeo-tasks` at the end) and its test
+  (mock); `src/server.ts` (daily cron call); `src/server/mcp/server.ts`
+  (4 registers); `src/client/navigation/items.ts` (one entry);
+  `src/server/everyapp/tools.test.ts` (tool count +4, now 100)
 
 ## Migration
 

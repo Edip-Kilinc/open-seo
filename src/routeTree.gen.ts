@@ -75,6 +75,7 @@ import { Route as ApiGscOauthCallbackRouteImport } from './routes/api/gsc/oauth/
 import { Route as AppPProjectIdAiVisibilityIndexRouteImport } from './routes/_app/p/$projectId/ai-visibility/index'
 import { Route as AppPProjectIdAiVisibilityFactCheckRouteImport } from './routes/_app/p/$projectId/ai-visibility/fact-check'
 import { Route as AppPProjectIdAiVisibilityResearchRouteImport } from './routes/_app/p/$projectId/ai-visibility/research'
+import { Route as AppPProjectIdAiVisibilityTasksRouteImport } from './routes/_app/p/$projectId/ai-visibility/tasks'
 import { Route as AppPProjectIdAuditIndexRouteImport } from './routes/_app/p/$projectId/audit/index'
 import { Route as AppPProjectIdLocalSeoIndexRouteImport } from './routes/_app/p/$projectId/local-seo/index'
 import { Route as AppPProjectIdLocalSeoTrackerIdRouteImport } from './routes/_app/p/$projectId/local-seo/$trackerId'
@@ -432,6 +433,12 @@ const AppPProjectIdAiVisibilityResearchRoute =
     path: '/research',
     getParentRoute: () => AppPProjectIdAiVisibilityRoute,
   } as any)
+const AppPProjectIdAiVisibilityTasksRoute =
+  AppPProjectIdAiVisibilityTasksRouteImport.update({
+    id: '/tasks',
+    path: '/tasks',
+    getParentRoute: () => AppPProjectIdAiVisibilityRoute,
+  } as any)
 const AppPProjectIdAuditIndexRoute = AppPProjectIdAuditIndexRouteImport.update({
   id: '/audit/',
   path: '/audit/',
@@ -589,6 +596,7 @@ export interface FileRoutesByFullPath {
   '/p/$projectId/': typeof AppPProjectIdIndexRoute
   '/p/$projectId/ai-visibility/fact-check': typeof AppPProjectIdAiVisibilityFactCheckRoute
   '/p/$projectId/ai-visibility/research': typeof AppPProjectIdAiVisibilityResearchRoute
+  '/p/$projectId/ai-visibility/tasks': typeof AppPProjectIdAiVisibilityTasksRoute
   '/p/$projectId/local-seo/$trackerId': typeof AppPProjectIdLocalSeoTrackerIdRoute
   '/p/$projectId/rank-tracking/$configId': typeof AppPProjectIdRankTrackingConfigIdRoute
   '/p/$projectId/reports/$reportId': typeof AppPProjectIdReportsReportIdRoute
@@ -664,6 +672,7 @@ export interface FileRoutesByTo {
   '/p/$projectId': typeof AppPProjectIdIndexRoute
   '/p/$projectId/ai-visibility/fact-check': typeof AppPProjectIdAiVisibilityFactCheckRoute
   '/p/$projectId/ai-visibility/research': typeof AppPProjectIdAiVisibilityResearchRoute
+  '/p/$projectId/ai-visibility/tasks': typeof AppPProjectIdAiVisibilityTasksRoute
   '/p/$projectId/local-seo/$trackerId': typeof AppPProjectIdLocalSeoTrackerIdRoute
   '/p/$projectId/rank-tracking/$configId': typeof AppPProjectIdRankTrackingConfigIdRoute
   '/p/$projectId/reports/$reportId': typeof AppPProjectIdReportsReportIdRoute
@@ -749,6 +758,7 @@ export interface FileRoutesById {
   '/_app/p/$projectId/': typeof AppPProjectIdIndexRoute
   '/_app/p/$projectId/ai-visibility/fact-check': typeof AppPProjectIdAiVisibilityFactCheckRoute
   '/_app/p/$projectId/ai-visibility/research': typeof AppPProjectIdAiVisibilityResearchRoute
+  '/_app/p/$projectId/ai-visibility/tasks': typeof AppPProjectIdAiVisibilityTasksRoute
   '/_app/p/$projectId/local-seo/$trackerId': typeof AppPProjectIdLocalSeoTrackerIdRoute
   '/_app/p/$projectId/rank-tracking/$configId': typeof AppPProjectIdRankTrackingConfigIdRoute
   '/_app/p/$projectId/reports/$reportId': typeof AppPProjectIdReportsReportIdRoute
@@ -832,6 +842,7 @@ export interface FileRouteTypes {
     | '/p/$projectId/'
     | '/p/$projectId/ai-visibility/fact-check'
     | '/p/$projectId/ai-visibility/research'
+    | '/p/$projectId/ai-visibility/tasks'
     | '/p/$projectId/local-seo/$trackerId'
     | '/p/$projectId/rank-tracking/$configId'
     | '/p/$projectId/reports/$reportId'
@@ -907,6 +918,7 @@ export interface FileRouteTypes {
     | '/p/$projectId'
     | '/p/$projectId/ai-visibility/fact-check'
     | '/p/$projectId/ai-visibility/research'
+    | '/p/$projectId/ai-visibility/tasks'
     | '/p/$projectId/local-seo/$trackerId'
     | '/p/$projectId/rank-tracking/$configId'
     | '/p/$projectId/reports/$reportId'
@@ -991,6 +1003,7 @@ export interface FileRouteTypes {
     | '/_app/p/$projectId/'
     | '/_app/p/$projectId/ai-visibility/fact-check'
     | '/_app/p/$projectId/ai-visibility/research'
+    | '/_app/p/$projectId/ai-visibility/tasks'
     | '/_app/p/$projectId/local-seo/$trackerId'
     | '/_app/p/$projectId/rank-tracking/$configId'
     | '/_app/p/$projectId/reports/$reportId'
@@ -1506,6 +1519,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPProjectIdAiVisibilityResearchRouteImport
       parentRoute: typeof AppPProjectIdAiVisibilityRoute
     }
+    '/_app/p/$projectId/ai-visibility/tasks': {
+      id: '/_app/p/$projectId/ai-visibility/tasks'
+      path: '/tasks'
+      fullPath: '/p/$projectId/ai-visibility/tasks'
+      preLoaderRoute: typeof AppPProjectIdAiVisibilityTasksRouteImport
+      parentRoute: typeof AppPProjectIdAiVisibilityRoute
+    }
     '/_app/p/$projectId/audit/': {
       id: '/_app/p/$projectId/audit/'
       path: '/audit'
@@ -1638,6 +1658,7 @@ const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
 interface AppPProjectIdAiVisibilityRouteChildren {
   AppPProjectIdAiVisibilityFactCheckRoute: typeof AppPProjectIdAiVisibilityFactCheckRoute
   AppPProjectIdAiVisibilityResearchRoute: typeof AppPProjectIdAiVisibilityResearchRoute
+  AppPProjectIdAiVisibilityTasksRoute: typeof AppPProjectIdAiVisibilityTasksRoute
   AppPProjectIdAiVisibilityIndexRoute: typeof AppPProjectIdAiVisibilityIndexRoute
   AppPProjectIdAiVisibilityPromptsPromptIdRoute: typeof AppPProjectIdAiVisibilityPromptsPromptIdRoute
 }
@@ -1648,6 +1669,7 @@ const AppPProjectIdAiVisibilityRouteChildren: AppPProjectIdAiVisibilityRouteChil
       AppPProjectIdAiVisibilityFactCheckRoute,
     AppPProjectIdAiVisibilityResearchRoute:
       AppPProjectIdAiVisibilityResearchRoute,
+    AppPProjectIdAiVisibilityTasksRoute: AppPProjectIdAiVisibilityTasksRoute,
     AppPProjectIdAiVisibilityIndexRoute: AppPProjectIdAiVisibilityIndexRoute,
     AppPProjectIdAiVisibilityPromptsPromptIdRoute:
       AppPProjectIdAiVisibilityPromptsPromptIdRoute,

@@ -288,6 +288,15 @@ export default {
       } catch (err) {
         console.error("[cron] Clarity snapshots failed:", err);
       }
+      // Fork (AEO tasks): GSC-based rules and 4-week "after" mention rates.
+      try {
+        const { AeoTaskService } =
+          await import("@/server/features/aeo-tasks/AeoTaskService");
+        const result = await withPgClient(() => AeoTaskService.runDaily());
+        console.log("[aeo-tasks] daily refresh", result);
+      } catch (err) {
+        console.error("[cron] AEO tasks refresh failed:", err);
+      }
       if (isHostedAuthMode(authMode)) {
         // Daily referral-sale sweep: catches paid Autumn invoices the
         // billing.updated webhook path misses (renewals, one-time top-ups).

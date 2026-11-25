@@ -48,6 +48,10 @@ vi.mock("@/server/features/ai-visibility/fork/sentimentStep", () => ({
 vi.mock("@/server/features/ai-visibility/fork/factCheckStep", () => ({
   runFactCheckStep: vi.fn(),
 }));
+// Fork (AEO tasks).
+vi.mock("@/server/features/aeo-tasks/AeoTaskService", () => ({
+  AeoTaskService: { refreshForRun: vi.fn() },
+}));
 vi.mock("./pgStep", () => ({
   pgStep: (
     _step: unknown,
