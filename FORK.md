@@ -112,6 +112,29 @@ from GA4. Everything else follows upstream.
   tracker's location and language. Same relevance filter, cache and billing;
   about $0.005 per keyword for the SERP read instead of the ~$0.20 LLM
   Mentions search. Spec: `docs/maintainers/specs/fork-prompt-research-markets.md`.
+- Report schedules: `report_schedules` (weekly/monthly, hour UTC; monthly
+  day 29-31 runs on the last day of shorter months). The 5-minute cron
+  (`src/server.ts`) finds due schedules, emits a `report.due` event through
+  `deliverReportDue()` (`src/server/features/report-schedules/deliverReportDue.ts`)
+  and moves `next_run_at` on from now (missed slots are not backfilled).
+  Delivery today stores the event as a `report_schedule_runs` row that agents
+  poll with MCP `list_due_reports`; `save_report` takes an optional
+  `scheduleId` (checked against the project), sets the schedule's
+  `last_report_id` and closes its oldest open run. Signed org webhooks
+  (Spec 8) plug into `deliverReportDue()` for `delivery = "webhook"`.
+  UI: sections "Schedule" and "Branding" on Reports → Templates. MCP tools
+  `list_report_schedules`, `save_report_schedule`, `list_due_reports`.
+- Report branding per organization (`report_branding`): logo (PNG/SVG, at
+  most 200 KB, R2 key `report-branding/<orgId>/logo`, served by
+  `/api/fork/report-logo` to members or with `?token=<share token>`, only
+  ever embedded as `<img>`) and a brand color (hex, at least 3:1 against
+  white). Shown above the in-app report frame and on the share page.
+- PDF export: `GET /api/fork/reports/<id>/pdf` (member of the owning org, or
+  `?token=<share token>`; otherwise 404). Renders through Gotenberg when
+  `GOTENBERG_URL` is set, else 404 with a hint to print. Standalone:
+  `docker compose -f compose.yaml -f compose.pdf.yaml up -d` adds the
+  container (JavaScript off, Chromium limited to the uploaded file) and passes
+  `GOTENBERG_URL` through `init`.
 
 Fork-only files (no upstream conflicts):
 
@@ -145,6 +168,11 @@ Fork-only files (no upstream conflicts):
   `src/client/features/ai-visibility/fork/*`,
   `src/routes/_app/p/$projectId/ai-visibility/fact-check.tsx`,
   `drizzle/sqlite/9006_fork_fact_check.sql`
+- `src/server/features/report-schedules/*`, `src/serverFunctions/reportSchedules.ts`,
+  `src/server/mcp/tools/fork-report-schedules.ts`,
+  `src/client/features/reports/ForkReportSchedules.tsx`,
+  `src/routes/api/fork/reports.$id.pdf.ts`, `src/routes/api/fork/report-logo.ts`,
+  `drizzle/sqlite/9007_fork_report_schedules.sql`, `deploy/standalone/compose.pdf.yaml`
 - `.github/workflows/fork-image.yml`, `FORK.md`
 - `src/server/lib/dataforseo/fork-serp-questions.ts` (+ test),
   `src/server/features/ai-visibility/fork/promptResearchSerp.ts`,
@@ -167,6 +195,18 @@ Small edits in upstream files (where merge conflicts can appear):
   `src/shared/ai-visibility.ts` (`AiCostEstimate.factCheckCostUsd`),
   `src/client/features/ai-visibility/TrackingCostReview.tsx`: fact check cost line
 - `src/server.ts`: Clarity snapshot call in the daily cron branch
+- `src/db/reports.schema.ts`, `src/db/pg/reports.schema.ts`: `reportSchedules`,
+  `reportScheduleRuns`, `reportBranding` appended (Postgres mirror kept for
+  `schema-parity.test.ts`)
+- `src/server/mcp/tools/report-tools.ts`: `scheduleId` on `save_report`
+  (+ one test in `report-tools.test.ts`)
+- `src/server/features/reports/sharePage.tsx`: logo and brand color in the
+  header (+ a branding mock in `sharePage.test.ts`)
+- `src/client/features/reports/ReportViewer.tsx`: `ReportBrandingBar` above the frame
+- `src/routes/_app/p/$projectId/reports/templates.tsx`: the two fork sections
+- `src/env.d.ts`, `scripts/celld/runtime/configure.mjs`: `GOTENBERG_URL`
+- `src/server.ts`: Clarity snapshot call in the daily cron branch, report
+  schedule call in the 5-minute branch
 - `src/server/mcp/server.ts`: import + `register(...)` per fork tool
 - `src/server/lib/setup-status.ts`: `checkBing()`, `checkClarity()`, `checkServerLogs()`
 - `src/client/navigation/items.ts`, `src/client/features/dashboard/DashboardPage.tsx`,
@@ -190,6 +230,7 @@ Small edits in upstream files (where merge conflicts can appear):
 - `src/server/mcp/tools/google-analytics-tools.ts`: `getGoogleAnalyticsEventsTool`,
   `getGoogleAnalyticsAiReferralsTool`
 - `src/server/everyapp/tools.test.ts`: tool count +6
+- `src/server/everyapp/tools.test.ts`: tool count +8
 - `src/client/features/backlinks/BacklinksPage.tsx`: `BingBacklinksCard` above the results
 - Sentiment: `aiMatchSentiment`, `aiTrackerForkSettings` appended to both
   `gsc.schema.ts` files and the `src/db/schema.ts` export list;
@@ -215,7 +256,7 @@ Small edits in upstream files (where merge conflicts can appear):
 
 ## Migration
 
-The SQLite migrations are hand-written and numbered `9000_…` to `9006_…` so it never
+The SQLite migrations are hand-written and numbered `9000_…` to `9008_…` so it never
 collides with an upstream name. D1/celld apply every file not yet applied, so
 later upstream migrations (`0069_…`) still run. It is not in drizzle's
 `meta/_journal.json`; do not run `pnpm db:generate` in the fork without

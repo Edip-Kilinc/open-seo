@@ -1,0 +1,18 @@
+# Fork (report schedules): optional server-side PDF export of reports.
+#   docker compose -f compose.yaml -f compose.pdf.yaml up -d
+# Without this file the app answers /api/fork/reports/<id>/pdf with 404 and
+# people print from the browser (Export) as before.
+services:
+  gotenberg:
+    image: gotenberg/gotenberg:8.20.1
+    command:
+      - gotenberg
+      # Reports are model-written: no JavaScript, and Chromium may only read
+      # the uploaded file, never a URL (no SSRF into the compose network).
+      - --chromium-disable-javascript=true
+      - --chromium-allow-list=^file:///tmp/.*
+      - --api-timeout=60s
+    restart: unless-stopped
+  init:
+    environment:
+      GOTENBERG_URL: http://gotenberg:3000

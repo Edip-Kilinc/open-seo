@@ -57,6 +57,8 @@ const allowed = [
   "GOOGLE_CLIENT_SECRET",
   "GOOGLE_MAPS_API_KEY",
   "CRAWLER_ACCESS_SECRET",
+  // Fork (report schedules): set by compose.pdf.yaml.
+  "GOTENBERG_URL",
 ];
 config.vars = {
   ...secrets,

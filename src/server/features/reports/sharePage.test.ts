@@ -14,6 +14,10 @@ vi.mock("cloudflare:workers", () => ({ env: mocks.env }));
 vi.mock("@/server/features/reports/repositories/ReportRepository", () => ({
   ReportRepository: { getSharedReportByToken: mocks.getSharedReportByToken },
 }));
+// Fork (report schedules): no logo or brand color.
+vi.mock("@/server/features/report-schedules/ReportScheduleRepository", () => ({
+  ReportScheduleRepository: { getBranding: async () => null },
+}));
 
 const TOKEN = "a".repeat(32);
 const request = () => new Request(`https://app.example.com/s/${TOKEN}`);

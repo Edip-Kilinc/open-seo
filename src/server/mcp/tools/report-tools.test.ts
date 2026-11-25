@@ -26,6 +26,7 @@ const mocks = vi.hoisted(() => ({
   setShareToken: vi.fn(),
   isHostedServerAuthMode: vi.fn(),
   usesBetterAuthServer: vi.fn(),
+  getSchedule: vi.fn(),
 }));
 
 vi.mock("cloudflare:workers", () => ({ env: {} }));
@@ -45,6 +46,10 @@ vi.mock(
   "@/server/features/reports/repositories/ReportTemplateRepository",
   () => ({ ReportTemplateRepository: mocks }),
 );
+// Fork (report schedules).
+vi.mock("@/server/features/report-schedules/ReportScheduleRepository", () => ({
+  ReportScheduleRepository: mocks,
+}));
 vi.mock("@/server/lib/posthog", () => ({
   captureServerEvent: mocks.captureServerEvent,
 }));
@@ -81,6 +86,7 @@ beforeEach(() => {
   mocks.sumReportBytesForOrganization.mockResolvedValue(0);
   mocks.findReportByTitle.mockResolvedValue(null);
   mocks.getTemplate.mockResolvedValue(null);
+  mocks.getSchedule.mockResolvedValue(null);
   mocks.captureServerEvent.mockResolvedValue(undefined);
 });
 
@@ -148,6 +154,27 @@ describe("save_report", () => {
         toolContext,
       ),
     ).rejects.toThrow(/No report template template_other_project/);
+    expect(mocks.insertReport).not.toHaveBeenCalled();
+  });
+
+  // Fork (report schedules).
+  it("refuses a scheduleId from another project", async () => {
+    await expect(
+      saveReportTool.handler(
+        {
+          projectId,
+          title: "badseo.dev SEO audit, Sep 2026",
+          summary: "Verdict: titles are the problem.",
+          html,
+          scheduleId: "schedule_other_project",
+        },
+        toolContext,
+      ),
+    ).rejects.toThrow(/No report schedule schedule_other_project/);
+    expect(mocks.getSchedule).toHaveBeenCalledWith(
+      projectId,
+      "schedule_other_project",
+    );
     expect(mocks.insertReport).not.toHaveBeenCalled();
   });
 });
