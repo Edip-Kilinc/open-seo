@@ -24,6 +24,7 @@ import {
   PromptMetaTable,
   usePromptMeta,
 } from "@/client/features/personas/PromptMetaControls"; // Fork (personas)
+import { SentimentSummary } from "./fork/SentimentCells";
 
 const BRANDED_FILTERS = [
   { value: BrandedFilter.All, icon: null, label: "All" },
@@ -139,6 +140,7 @@ export function PromptList({
             </AlertDescription>
           </Alert>
         )}
+      <SentimentSummary rows={results.data} />
       <PromptInventory
         projectId={projectId}
         prompts={prompts}

@@ -1,8 +1,9 @@
 # Fork: open-seo-vertion
 
-Fork of https://github.com/every-app/open-seo with three additions: native
-Bing Webmaster Tools and Microsoft Clarity integrations, and a report of all
-GA4 events (not only key events). Everything else follows upstream.
+Fork of https://github.com/every-app/open-seo with these additions: native
+Bing Webmaster Tools and Microsoft Clarity integrations, a report of all
+GA4 events (not only key events), server log stats and sentiment in AI
+visibility answers. Everything else follows upstream.
 
 ## What the fork adds
 
@@ -58,6 +59,20 @@ GA4 events (not only key events). Everything else follows upstream.
   is higher; the app asks for confirmation with that estimate first. "Track"
   saves through `TrackerPatchReview` (tracking cost review). Limits: 8
   personas per project, 15 suggested prompts per persona.
+- Sentiment in AI answers: after an AI visibility run (after late reads and
+  settle), the workflow step `fork-sentiment` rates every mentioned brand
+  (own and competitors) without a rating, up to 10 answers per OpenRouter call
+  (`OPENROUTER_MODEL`, low effort), billed as research spend
+  (`ai_visibility_sentiment`, no-op on self-host). Ratings whose quote is not
+  verbatim in `answer_markdown` are stored as neutral, "Not verifiable".
+  Table `ai_match_sentiment`; `ai_tracker_fork_settings.sentiment_enabled`
+  turns it off per tracker (no row = on; no UI, set it in SQL). Results,
+  answers and MCP outputs carry `brands[].sentiment` (label, score, reason,
+  quote); results/sources/export take an optional `sentiment` filter on your
+  brand's label. Cost estimate: `sentimentCostUsd` at
+  `AI_SENTIMENT_USD_PER_ANSWER` (0.001 $) per answer, shown as its own line.
+  UI: "Sentiment" column in the prompt table, summary above it and on the
+  prompt page.
 
 Fork-only files (no upstream conflicts):
 
@@ -82,6 +97,8 @@ Fork-only files (no upstream conflicts):
 - `src/server/features/personas/*`, `src/serverFunctions/personas.ts`,
   `src/types/schemas/personas.ts`, `src/client/features/personas/*`,
   `src/server/mcp/tools/fork-personas.ts`, `drizzle/sqlite/9003_fork_personas.sql`
+- `src/server/features/ai-visibility/fork/*`, `src/shared/ai-sentiment.ts`,
+  `src/client/features/ai-visibility/fork/*`, `drizzle/sqlite/9004_fork_sentiment.sql`
 - `.github/workflows/fork-image.yml`, `FORK.md`
 
 Small edits in upstream files (where merge conflicts can appear):
@@ -110,10 +127,22 @@ Small edits in upstream files (where merge conflicts can appear):
   `src/client/features/ai-visibility/PromptList.tsx` (filter bar + meta table),
   `src/routes/_app/p/$projectId/context.tsx` (`PersonasSection`)
 - `src/client/features/backlinks/BacklinksPage.tsx`: `BingBacklinksCard` above the results
+- Sentiment: `aiMatchSentiment`, `aiTrackerForkSettings` appended to both
+  `gsc.schema.ts` files and the `src/db/schema.ts` export list;
+  `src/server/workflows/AiVisibilityWorkflow.ts` (step after settle) and its
+  test (mock of the step);
+  `AiVisibilityRepository.ts` `getEvidence` (left join);
+  `aiVisibilityResults.ts` (`sentiment` on brands, filter);
+  `src/types/schemas/ai-visibility.ts` (`sentiment` filter);
+  `src/shared/ai-visibility.ts` (`AiBrandResult.sentiment`,
+  `AiCostEstimate.sentimentCostUsd`); `aiVisibilityCost.ts` (one field);
+  `src/server/mcp/tools/ai-visibility-output-schemas.ts` (two fields);
+  `TrackingCostReview.tsx`, `PromptInventory.tsx`, `PromptList.tsx`,
+  `PromptAnalysis.tsx` (one entry each)
 
 ## Migration
 
-The SQLite migrations are hand-written and numbered `9000_…` to `9003_…` so it never
+The SQLite migrations are hand-written and numbered `9000_…` to `9004_…` so it never
 collides with an upstream name. D1/celld apply every file not yet applied, so
 later upstream migrations (`0069_…`) still run. It is not in drizzle's
 `meta/_journal.json`; do not run `pnpm db:generate` in the fork without

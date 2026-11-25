@@ -86,6 +86,7 @@ function rowsFor(
       mentioned: m.mentioned,
       cited: m.cited,
       firstMention: m.firstMention,
+      sentiment: m.sentiment,
     })),
   }));
 }
@@ -152,6 +153,13 @@ async function loadAiResultSet(
         );
       })
     : rows;
+  // Fork (sentiment): your brand's sentiment in the answer.
+  const sentimentFiltered = input.sentiment
+    ? filtered.filter(
+        (row) =>
+          row.brands.find((b) => b.own)?.sentiment?.label === input.sentiment,
+      )
+    : filtered;
   const result = {
     runId: run?.id ?? null,
     run: run
@@ -160,9 +168,9 @@ async function loadAiResultSet(
           observations.filter((o) => o.runId === run.id),
         )
       : null,
-    rows: filtered,
-    totalCount: filtered.length,
-    summaries: summarizeAiBrands(filtered),
+    rows: sentimentFiltered,
+    totalCount: sentimentFiltered.length,
+    summaries: summarizeAiBrands(sentimentFiltered),
     coverage: aiAnswerCoverage(rows),
     appliedFilters: {
       topic: input.topic,

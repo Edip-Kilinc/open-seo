@@ -1,5 +1,16 @@
-import { and, asc, desc, eq, inArray, isNull, lte, ne } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  getTableColumns,
+  inArray,
+  isNull,
+  lte,
+  ne,
+} from "drizzle-orm";
 import { chunk } from "remeda";
+import type { AiSentiment } from "@/shared/ai-sentiment";
 import { db } from "@/db";
 import { runBatch } from "@/db/runBatch";
 import {
@@ -9,6 +20,7 @@ import {
   aiObservations,
   aiSources,
   aiMatches,
+  aiMatchSentiment,
   projects,
   projectCompetitors,
 } from "@/db/schema";
@@ -144,7 +156,9 @@ async function getObservation(id: string) {
 
 async function getEvidence(observationIds: string[]) {
   const sources: (typeof aiSources.$inferSelect)[] = [];
-  const matches: (typeof aiMatches.$inferSelect)[] = [];
+  const matches: (typeof aiMatches.$inferSelect & {
+    sentiment: AiSentiment | null;
+  })[] = [];
   // Keep every IN list under D1's bind limit; result sets remain bounded by run size.
   for (let offset = 0; offset < observationIds.length; offset += 80) {
     const ids = observationIds.slice(offset, offset + 80);
@@ -154,7 +168,20 @@ async function getEvidence(observationIds: string[]) {
         .from(aiSources)
         .where(inArray(aiSources.observationId, ids))
         .orderBy(asc(aiSources.position)),
-      db.select().from(aiMatches).where(inArray(aiMatches.observationId, ids)),
+      // Fork (sentiment): null until the run's sentiment step classified it.
+      db
+        .select({
+          ...getTableColumns(aiMatches),
+          sentiment: {
+            label: aiMatchSentiment.label,
+            score: aiMatchSentiment.score,
+            reason: aiMatchSentiment.reason,
+            quote: aiMatchSentiment.quote,
+          },
+        })
+        .from(aiMatches)
+        .leftJoin(aiMatchSentiment, eq(aiMatchSentiment.matchId, aiMatches.id))
+        .where(inArray(aiMatches.observationId, ids)),
     ]);
     sources.push(...s);
     matches.push(...m);

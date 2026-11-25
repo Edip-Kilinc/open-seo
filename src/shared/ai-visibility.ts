@@ -4,6 +4,7 @@ import {
   SERP_LANGUAGE_OPTIONS,
 } from "@/shared/keyword-locations";
 import { supportsWebSearchCountry } from "@/shared/prompt-search-countries";
+import type { AiSentiment } from "@/shared/ai-sentiment";
 
 export type AiEngine =
   | "chatgpt"
@@ -159,6 +160,8 @@ export interface AiCostEstimate {
   scheduleInterval: AiScheduleInterval;
   checksPerMonth: number;
   monthlyCostUsd: number;
+  /** Fork (sentiment): rough OpenRouter USD per check, billed separately. */
+  sentimentCostUsd?: number;
   currency: "USD";
   warnings: string[];
 }
@@ -170,6 +173,8 @@ export interface AiBrandResult {
   cited: boolean;
   /** Character offset of the first mention in the answer, or null. */
   firstMention: number | null;
+  /** Fork (sentiment): null until classified, or when not mentioned. */
+  sentiment?: AiSentiment | null;
 }
 export interface AiObservationRow {
   id: string;

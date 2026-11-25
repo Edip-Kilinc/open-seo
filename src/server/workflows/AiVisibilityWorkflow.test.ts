@@ -41,6 +41,9 @@ vi.mock(
 vi.mock("@/server/features/ai-visibility/services/aiVisibilityBilling", () => ({
   settleAiRun: mocks.settle,
 }));
+vi.mock("@/server/features/ai-visibility/fork/sentimentStep", () => ({
+  classifyRunSentiment: vi.fn(),
+}));
 vi.mock("./pgStep", () => ({
   pgStep: (
     _step: unknown,

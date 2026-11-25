@@ -120,6 +120,8 @@ export const {
   aiPromptMeta,
   aiPromptTags,
   aiPromptTagAssignments,
+  aiMatchSentiment,
+  aiTrackerForkSettings,
   projectContextSections,
   projectCompetitors,
   projectKeyPages,

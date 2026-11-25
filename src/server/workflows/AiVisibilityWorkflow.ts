@@ -23,6 +23,7 @@ import {
   type AiPostedHold,
 } from "@/server/features/ai-visibility/services/aiVisibilityBilling";
 import { runAiResearchSetup } from "@/server/features/ai-visibility/services/aiResearchKeywords";
+import { classifyRunSentiment } from "@/server/features/ai-visibility/fork/sentimentStep";
 import type { BillingCustomerContext } from "@/server/billing/subscription";
 import { AI_TRACKING_HOLD_TTL_MS } from "@/server/lib/dataforseo";
 import { describeError } from "@/server/lib/errors";
@@ -278,5 +279,15 @@ export class AiVisibilityWorkflow extends WorkflowEntrypoint<
       }
     }
     await settle();
+    // Fork (sentiment): paid model calls, so one attempt; it never fails the run.
+    try {
+      await pgStep(step, "fork-sentiment", LIVE_STEP, () =>
+        classifyRunSentiment(runId, customer),
+      );
+    } catch (error) {
+      console.warn(
+        `[ai-visibility] ${runId} sentiment: ${describeError(error)}`,
+      );
+    }
   }
 }

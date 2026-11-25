@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { promptMetaFilterShape } from "./personas";
 import { scheduleTimeSchema } from "./schedule-time";
+import { AI_SENTIMENT_LABELS } from "@/shared/ai-sentiment";
 
 export const aiEngineSchema = z.enum([
   "chatgpt",
@@ -145,6 +146,13 @@ export const aiResultsSchema = aiProjectSchema.extend({
     ),
   branded: z.enum(["all", "neutral", "branded"]).default("neutral"),
   ...promptMetaFilterShape, // Fork (personas)
+  // Fork (sentiment).
+  sentiment: z
+    .enum(AI_SENTIMENT_LABELS)
+    .nullish()
+    .describe(
+      "Omit or null for every answer. Otherwise only answers whose sentiment toward your brand has this label; answers not yet classified are excluded.",
+    ),
   cursor: z
     .string()
     .regex(/^\d+$/)
