@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { scheduleTimeSchema } from "./schedule-time";
+import { AI_SENTIMENT_LABELS } from "@/shared/ai-sentiment";
 
 export const aiEngineSchema = z.enum([
   "chatgpt",
@@ -143,6 +144,13 @@ export const aiResultsSchema = aiProjectSchema.extend({
       "Use false for the initial review, overall sources and branded diagnostics. True restricts rows to answers where a competitor appears and your brand is absent; an empty gap subset does not mean answer details are missing.",
     ),
   branded: z.enum(["all", "neutral", "branded"]).default("neutral"),
+  // Fork (sentiment).
+  sentiment: z
+    .enum(AI_SENTIMENT_LABELS)
+    .nullish()
+    .describe(
+      "Omit or null for every answer. Otherwise only answers whose sentiment toward your brand has this label; answers not yet classified are excluded.",
+    ),
   cursor: z
     .string()
     .regex(/^\d+$/)

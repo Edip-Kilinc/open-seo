@@ -26,6 +26,7 @@ import {
   PromptRate,
 } from "./PromptResultCells";
 import type { AiTrackerPatch } from "@/types/schemas/ai-visibility";
+import { SentimentCell } from "./fork/SentimentCells";
 
 export enum BrandedFilter {
   All = "all",
@@ -95,6 +96,7 @@ export function PromptInventory({
             <TableHead>Competitors named</TableHead>
             <TableHead>Brand mentions</TableHead>
             <TableHead>Owned citations</TableHead>
+            <TableHead>Sentiment</TableHead>
             <TableHead>
               <span className="sr-only">Manage tracking</span>
             </TableHead>
@@ -151,6 +153,9 @@ export function PromptInventory({
                 </TableCell>
                 <TableCell>
                   <PromptRate rows={topicRows} kind="cited" loading={loading} />
+                </TableCell>
+                <TableCell>
+                  <SentimentCell rows={topicRows} loading={loading} />
                 </TableCell>
                 <TableCell>
                   <div className="flex justify-end">
@@ -261,6 +266,9 @@ export function PromptInventory({
                           kind="cited"
                           loading={loading}
                         />
+                      </TableCell>
+                      <TableCell className={dim}>
+                        <SentimentCell rows={promptRows} loading={loading} />
                       </TableCell>
                       {/* Menu items portal out, but their clicks still bubble to the row. */}
                       <TableCell onClick={(event) => event.stopPropagation()}>

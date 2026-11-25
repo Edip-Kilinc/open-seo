@@ -4,10 +4,12 @@ import {
   uniqueIndex,
   index,
   integer,
+  real,
 } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 import { organization } from "./better-auth-schema";
 import { projects } from "./app.schema";
+import { aiMatches, aiTrackers } from "./ai-visibility.schema";
 
 // Connected Google Search Console property per project.
 // OAuth tokens live in the better-auth `account` table under providerId
@@ -173,3 +175,39 @@ export const serverLogDaily = sqliteTable(
     ),
   ],
 );
+
+// Fork (sentiment): how one AI answer speaks about one brand it mentions.
+// `quote` is checked to appear verbatim in the answer before it is stored.
+export const aiMatchSentiment = sqliteTable(
+  "ai_match_sentiment",
+  {
+    matchId: text("match_id")
+      .primaryKey()
+      .references(() => aiMatches.id, { onDelete: "cascade" }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    label: text("label", {
+      enum: ["positive", "neutral", "negative"],
+    }).notNull(),
+    score: real("score").notNull(),
+    reason: text("reason").notNull(),
+    quote: text("quote").notNull(),
+    model: text("model").notNull(),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [index("ai_match_sentiment_project_idx").on(table.projectId)],
+);
+
+// Fork settings per AI tracker. No row means the defaults.
+export const aiTrackerForkSettings = sqliteTable("ai_tracker_fork_settings", {
+  trackerId: text("tracker_id")
+    .primaryKey()
+    .references(() => aiTrackers.id, { onDelete: "cascade" }),
+  projectId: text("project_id")
+    .notNull()
+    .references(() => projects.id, { onDelete: "cascade" }),
+  sentimentEnabled: integer("sentiment_enabled", { mode: "boolean" })
+    .notNull()
+    .default(true),
+});

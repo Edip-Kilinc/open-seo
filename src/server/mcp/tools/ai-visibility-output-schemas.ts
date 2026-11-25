@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { aiEngineSchema as engine } from "@/types/schemas/ai-visibility";
 import { optionalMetaOutputSchema } from "@/server/mcp/output-schemas";
+import { AI_SENTIMENT_LABELS } from "@/shared/ai-sentiment";
 
 const text = z.string();
 const nullableText = text.nullable();
@@ -76,6 +77,7 @@ export const aiCostOutput = z.looseObject({
   scheduleInterval: text,
   checksPerMonth: count,
   monthlyCostUsd: money,
+  sentimentCostUsd: money.optional(),
   currency: z.literal("USD"),
   warnings: z.array(text),
 });
@@ -96,6 +98,15 @@ const observation = z.looseObject({
       mentioned: flag,
       cited: flag,
       firstMention: count.nullable(),
+      // Fork (sentiment): toward this brand; null until classified.
+      sentiment: z
+        .looseObject({
+          label: z.enum(AI_SENTIMENT_LABELS),
+          score: z.number().min(-1).max(1),
+          reason: text,
+          quote: text,
+        })
+        .nullish(),
     }),
   ),
   answerStatus: z.enum(["answered", "no_answer"]).nullable(),

@@ -16,6 +16,7 @@ import {
   creditsForProviderUsd,
 } from "@/shared/billing";
 import { scheduledChecksPerMonth } from "@/shared/rank-tracking";
+import { AI_SENTIMENT_USD_PER_ANSWER } from "@/shared/ai-sentiment";
 import type { EstimateAiCostInput } from "@/types/schemas/ai-visibility";
 import { projectPatch } from "./aiVisibilityMutation";
 import { hasDataforseoAccess } from "@/server/lib/provider-access";
@@ -86,6 +87,9 @@ export async function estimateCost(
     scheduleInterval,
     checksPerMonth,
     monthlyCostUsd: Math.round(cost.costUsd * checksPerMonth * 1e6) / 1e6,
+    // Fork (sentiment): an upper bound, outside the DataForSEO total above.
+    sentimentCostUsd:
+      Math.round(answers.length * AI_SENTIMENT_USD_PER_ANSWER * 1e6) / 1e6,
     currency: "USD",
     warnings: [
       hosted

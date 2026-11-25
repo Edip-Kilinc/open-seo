@@ -116,6 +116,8 @@ export const {
   claritySnapshots,
   serverLogSources,
   serverLogDaily,
+  aiMatchSentiment,
+  aiTrackerForkSettings,
   projectContextSections,
   projectCompetitors,
   projectKeyPages,

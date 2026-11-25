@@ -1,13 +1,16 @@
 import { sql } from "drizzle-orm";
 import {
   index,
+  boolean,
   integer,
   pgTable,
+  real,
   text,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { organization } from "./better-auth-schema";
 import { projects } from "./app.schema";
+import { aiMatches, aiTrackers } from "./ai-visibility.schema";
 
 // See src/db/pg/app.schema.ts for why timestamps are ISO-8601 UTC text.
 const isoNow = sql`to_char(now() AT TIME ZONE 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
@@ -150,3 +153,35 @@ export const serverLogDaily = pgTable(
     ),
   ],
 );
+
+// Fork (sentiment): see src/db/gsc.schema.ts.
+export const aiMatchSentiment = pgTable(
+  "ai_match_sentiment",
+  {
+    matchId: text("match_id")
+      .primaryKey()
+      .references(() => aiMatches.id, { onDelete: "cascade" }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    label: text("label", {
+      enum: ["positive", "neutral", "negative"],
+    }).notNull(),
+    score: real("score").notNull(),
+    reason: text("reason").notNull(),
+    quote: text("quote").notNull(),
+    model: text("model").notNull(),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [index("ai_match_sentiment_project_idx").on(table.projectId)],
+);
+
+export const aiTrackerForkSettings = pgTable("ai_tracker_fork_settings", {
+  trackerId: text("tracker_id")
+    .primaryKey()
+    .references(() => aiTrackers.id, { onDelete: "cascade" }),
+  projectId: text("project_id")
+    .notNull()
+    .references(() => projects.id, { onDelete: "cascade" }),
+  sentimentEnabled: boolean("sentiment_enabled").notNull().default(true),
+});

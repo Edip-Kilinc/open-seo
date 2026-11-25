@@ -25,6 +25,7 @@ import {
 } from "./PromptDateRange";
 import { PromptExecutions, type PromptExecution } from "./PromptExecutions";
 import { PromptSummary } from "./PromptSummary";
+import { SentimentSummary } from "./fork/SentimentCells";
 import { aiDate } from "./shared";
 
 const answered = ({ observation }: PromptExecution) =>
@@ -68,6 +69,9 @@ export function PromptAnalysis({
     <div className="space-y-4">
       <PromptDateRange value={period} onChange={setPeriod} />
       <PromptSummary summaries={summaries} />
+      <SentimentSummary
+        rows={executions.map(({ observation }) => observation)}
+      />
       {selected ? (
         <>
           <PromptAnswers
