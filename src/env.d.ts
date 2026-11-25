@@ -139,6 +139,8 @@ declare namespace Cloudflare {
     OPENROUTER_BASE_URL?: string;
     // Optional OpenRouter model slug override (defaults in openrouter.ts).
     OPENROUTER_MODEL?: string;
+    // Fork (report schedules): optional Gotenberg service for PDF export.
+    GOTENBERG_URL?: string;
   }
 }
 

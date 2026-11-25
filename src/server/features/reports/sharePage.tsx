@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { formatRelativeTime } from "@/client/lib/relative-time";
 import { ReportRepository } from "@/server/features/reports/repositories/ReportRepository";
+import { ReportScheduleRepository } from "@/server/features/report-schedules/ReportScheduleRepository";
 import {
   SHARE_TOKEN_PATTERN,
   sharesEnabled,
@@ -178,6 +179,10 @@ export async function renderSharePage(
     );
   }
 
+  // Fork (report schedules): the organization's logo and brand color.
+  const branding = await ReportScheduleRepository.getBranding(
+    report.organizationId,
+  );
   const description = shareDescription(report.summary);
   const canonical = `${new URL(request.url).origin}${sharePath(token)}`;
   const domain = domainField.safeParse(report.projectDomain);
@@ -218,7 +223,20 @@ export async function renderSharePage(
         </>
       }
     >
-      <header>
+      <header
+        style={
+          branding?.brandColor
+            ? { borderBottom: `3px solid ${branding.brandColor}` }
+            : undefined
+        }
+      >
+        {branding?.logoType ? (
+          <img
+            src={`/api/fork/report-logo?token=${token}`}
+            alt=""
+            style={{ height: 28, width: "auto" }}
+          />
+        ) : null}
         <div className="title">
           <h1>{report.title}</h1>
           <p className="meta">

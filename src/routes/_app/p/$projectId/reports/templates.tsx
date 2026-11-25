@@ -7,6 +7,10 @@ import { ConfirmDialog } from "@/client/components/ConfirmDialog";
 import { BackLink, PageHeader } from "@/client/components/PageHeader";
 import { QueryState } from "@/client/components/QueryState";
 import { Button } from "@/client/components/ui/button";
+import {
+  ReportBrandingSection,
+  ReportSchedulesSection,
+} from "@/client/features/reports/ForkReportSchedules";
 import { ReportTemplateForm } from "@/client/features/reports/ReportTemplateForm";
 import { ReportTemplatesList } from "@/client/features/reports/ReportTemplatesList";
 import {
@@ -89,11 +93,19 @@ function ReportTemplatesPage() {
           errorFallback="Failed to load templates"
         >
           {(data) => (
-            <ReportTemplatesList
-              templates={data.templates}
-              onEdit={(template) => setForm({ template })}
-              onDelete={setPendingDelete}
-            />
+            <>
+              <ReportTemplatesList
+                templates={data.templates}
+                onEdit={(template) => setForm({ template })}
+                onDelete={setPendingDelete}
+              />
+              {/* Fork (report schedules) */}
+              <ReportSchedulesSection
+                projectId={projectId}
+                templates={data.templates}
+              />
+              <ReportBrandingSection />
+            </>
           )}
         </QueryState>
       </div>

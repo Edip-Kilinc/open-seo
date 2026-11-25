@@ -347,6 +347,12 @@ export default {
         await runScheduledAiVisibility();
       }),
       withPgClient(() => sendFirstAuditEmails()),
+      // Fork (report schedules): emit `report.due` for due schedules.
+      withPgClient(async () => {
+        const { ReportScheduleService } =
+          await import("@/server/features/report-schedules/ReportScheduleService");
+        await ReportScheduleService.runDueSchedules();
+      }),
     ]);
     for (const result of checks)
       if (result.status === "rejected") throw result.reason;

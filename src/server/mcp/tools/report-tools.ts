@@ -1,5 +1,6 @@
 import { omit } from "remeda";
 import { z } from "zod";
+import { ReportScheduleService } from "@/server/features/report-schedules/ReportScheduleService";
 import { ReportService } from "@/server/features/reports/services/ReportService";
 import { ReportTemplateService } from "@/server/features/reports/services/ReportTemplateService";
 import { captureServerEvent } from "@/server/lib/posthog";
@@ -100,6 +101,14 @@ const saveInputSchema = {
     .describe(
       "The id of the report template you followed, from list_report_templates or the project context. Pass it only when you actually followed that template; it is what the report list and the report page show instead of the skill slug.",
     ),
+  // Fork (report schedules).
+  scheduleId: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      "The schedule this report answers, from list_due_reports. Closes the schedule's oldest open report.due event.",
+    ),
 } as const;
 
 const saveOutputSchema = z.looseObject({
@@ -137,6 +146,13 @@ export const saveReportTool = {
           args.templateId,
         );
       }
+      // Fork (report schedules): same project check as templateId.
+      if (args.scheduleId) {
+        await ReportScheduleService.getSchedule(
+          args.projectId,
+          args.scheduleId,
+        );
+      }
       const saved = await ReportService.saveReport({
         projectId: args.projectId,
         organizationId: context.auth.organizationId,
@@ -152,6 +168,13 @@ export const saveReportTool = {
         createdByUserId: context.auth.userId,
       });
 
+      if (args.scheduleId) {
+        await ReportScheduleService.linkReport(
+          args.projectId,
+          args.scheduleId,
+          saved.reportId,
+        );
+      }
       const path = reportPath(args.projectId, saved.reportId);
       const url = buildDashboardUrl(context.baseUrl, path);
 

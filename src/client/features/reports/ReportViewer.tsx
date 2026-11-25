@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { SkeletonTableRows } from "@/client/components/SkeletonPresets";
 import { Skeleton } from "@/client/components/ui/skeleton";
+import { ReportBrandingBar } from "@/client/features/reports/ForkReportSchedules";
 import { REPORT_IFRAME_SANDBOX } from "@/shared/report-sandbox";
 
 /**
@@ -29,7 +30,8 @@ export function ReportViewer({
 }) {
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   return (
-    <div className="relative h-full w-full">
+    <div className="relative flex h-full w-full flex-col">
+      <ReportBrandingBar />
       <iframe
         src={src}
         sandbox={REPORT_IFRAME_SANDBOX}
@@ -37,7 +39,8 @@ export function ReportViewer({
         title={title}
         onLoad={() => setLoadedSrc(src)}
         className={
-          className ?? "h-full w-full rounded-lg border border-border bg-card"
+          // min-h-0 flex-1: the frame takes what the fork's branding bar leaves.
+          `min-h-0 flex-1 ${className ?? "h-full w-full rounded-lg border border-border bg-card"}`
         }
       />
       {loadedSrc !== src ? (
