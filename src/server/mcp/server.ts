@@ -37,6 +37,11 @@ import { submitIndexNowUrlsTool } from "@/server/mcp/tools/submit-indexnow-urls"
 import { getBingPerformanceTool } from "@/server/mcp/tools/get-bing-performance";
 import { getClarityInsightsTool } from "@/server/mcp/tools/get-clarity-insights";
 import { getServerLogStatsTool } from "@/server/mcp/tools/get-server-log-stats";
+import {
+  listFactFindingsTool,
+  listProjectFactsTool,
+  saveProjectFactTool,
+} from "@/server/mcp/tools/fork-fact-check";
 import { getBingBacklinksTool } from "@/server/mcp/tools/get-bing-backlinks";
 import { getBacklinksOverviewTool } from "@/server/mcp/tools/get-backlinks-overview";
 import { getBacklinksProfileTool } from "@/server/mcp/tools/get-backlinks-profile";
@@ -323,6 +328,9 @@ export function registerOpenSeoTools(
   register(getBingPerformanceTool);
   register(getClarityInsightsTool);
   register(getServerLogStatsTool);
+  register(listProjectFactsTool);
+  register(saveProjectFactTool);
+  register(listFactFindingsTool);
   register(getBingBacklinksTool);
   register(listGoogleAnalyticsPropertiesTool);
   register(setGoogleAnalyticsPropertyTool);

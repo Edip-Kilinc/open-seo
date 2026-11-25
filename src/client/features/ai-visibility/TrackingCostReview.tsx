@@ -229,6 +229,12 @@ export function TrackingCostReview({
                 {/* No per-answer price: engines cost different amounts. */}
                 {`${cost.observations} ${cost.observations === 1 ? "answer" : "answers"}${mode === "schedule" ? ` · about ${aiMoney(cost.monthlyCostUsd)} a month (${cost.checksPerMonth} ${cost.checksPerMonth === 1 ? "run" : "runs"})` : " · live answers, ready in a few minutes"}`}
               </FieldDescription>
+              {/* Fork (fact check). */}
+              {cost.factCheckCostUsd > 0 && (
+                <FieldDescription>
+                  {`Fact check on: up to ${aiMoney(cost.factCheckCostUsd)} more for answers that mention your brand`}
+                </FieldDescription>
+              )}
               {/* Pausing keeps the next check, so only a tracker never scheduled has none. */}
               {mode === "check" && tracker.nextCheckAt && (
                 <FieldDescription>

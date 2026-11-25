@@ -161,6 +161,8 @@ export interface AiCostEstimate {
   monthlyCostUsd: number;
   currency: "USD";
   warnings: string[];
+  /** Fork (fact check): upper bound per run when the switch is on, else 0. */
+  factCheckCostUsd: number;
 }
 export interface AiBrandResult {
   name: string;

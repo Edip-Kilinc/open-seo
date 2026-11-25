@@ -41,6 +41,10 @@ vi.mock(
 vi.mock("@/server/features/ai-visibility/services/aiVisibilityBilling", () => ({
   settleAiRun: mocks.settle,
 }));
+// Fork (fact check).
+vi.mock("@/server/features/ai-visibility/fork/factCheckStep", () => ({
+  runFactCheckStep: vi.fn(),
+}));
 vi.mock("./pgStep", () => ({
   pgStep: (
     _step: unknown,
