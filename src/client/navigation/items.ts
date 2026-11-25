@@ -14,6 +14,7 @@ import {
   MessageSquare,
   Search,
   SearchCheck,
+  Sparkles,
   TrendingUp,
 } from "lucide-react";
 import { linkOptions } from "@tanstack/react-router";
@@ -67,6 +68,11 @@ const projectNavItems = [
     to: "/p/$projectId/ga4-events" as const,
     label: "GA4 Events",
     icon: ListChecks,
+  },
+  {
+    to: "/p/$projectId/ai-referrals" as const,
+    label: "AI Referrals",
+    icon: Sparkles,
   },
   {
     to: "/p/$projectId/server-logs" as const,
@@ -176,6 +182,7 @@ export function getProjectNavGroups(projectId: string) {
         byPath("/p/$projectId/bing"),
         byPath("/p/$projectId/clarity"),
         byPath("/p/$projectId/ga4-events"),
+        byPath("/p/$projectId/ai-referrals"),
         byPath("/p/$projectId/server-logs"),
         byPath("/p/$projectId/rank-tracking"),
         byPath("/p/$projectId/local-seo"),

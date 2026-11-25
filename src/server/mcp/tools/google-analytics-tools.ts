@@ -16,6 +16,7 @@ import {
   type Ga4ReportResult,
 } from "@/server/features/ga4/services/Ga4ReportingService";
 import { Ga4ReportError } from "@/server/lib/ga4Errors";
+import { runAiReferralReport } from "@/server/features/ga4/fork/aiReferralReport";
 import { SearchOpportunityService } from "@/server/features/ga4/services/SearchOpportunityService";
 import { buildProjectMeta } from "@/server/mcp/context";
 import { mcpResponse } from "@/server/mcp/formatters";
@@ -665,6 +666,46 @@ export const getGoogleAnalyticsEventsTool = {
       eventBreakdown: breakdown,
     }),
   ),
+};
+
+// Fork (AI referrals): visits from AI assistants, grouped by assistant.
+const aiReferralsInputSchema = z.strictObject({
+  projectId: projectIdSchema,
+  startDate: dateSchema.optional(),
+  endDate: dateSchema.optional(),
+  breakdown: z
+    .enum(["assistant", "page", "date"])
+    .optional()
+    .default("assistant"),
+});
+type AiReferralsArgs = z.infer<typeof aiReferralsInputSchema>;
+
+export const getGoogleAnalyticsAiReferralsTool = {
+  name: "get_google_analytics_ai_referrals",
+  config: {
+    title: "Get Google Analytics AI referrals",
+    description:
+      "Get visits referred by AI assistants (ChatGPT, Perplexity, Gemini, Copilot, Claude and others, matched on GA4 session source) with sessions, engaged sessions, key events and total users, grouped by assistant; break down by assistant, by assistant and landing page, or by assistant and date. Many AI clicks arrive without a referrer and show up as direct traffic, so this is a lower bound. Defaults to the last 28 complete property days. Reads only the project's connected GA4 property. Uses no credits.",
+    inputSchema: aiReferralsInputSchema,
+    outputSchema: reportOutputSchema,
+    annotations: {
+      readOnlyHint: true,
+      openWorldHint: true,
+      destructiveHint: false,
+    },
+  },
+  handler: withMcpProjectAuth(async (args: AiReferralsArgs, context) => {
+    try {
+      const result = await runAiReferralReport(args);
+      return mcpResponse({
+        text: reportText("AI referrals", result),
+        meta: buildProjectMeta(context, args.projectId),
+        structuredContent: result,
+      });
+    } catch (error) {
+      return errorResponse(args, context, error);
+    }
+  }),
 };
 
 const opportunityInputSchema = z.strictObject({
