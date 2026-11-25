@@ -4,6 +4,10 @@ Fork of https://github.com/every-app/open-seo with these additions: native
 Bing Webmaster Tools and Microsoft Clarity integrations, a report of all
 GA4 events (not only key events), server log stats and sentiment in AI
 visibility answers. Everything else follows upstream.
+Fork of https://github.com/every-app/open-seo with three additions: native
+Bing Webmaster Tools and Microsoft Clarity integrations, and a report of all
+GA4 events (not only key events), plus server logs and AI referral traffic
+from GA4. Everything else follows upstream.
 
 ## What the fork adds
 
@@ -31,6 +35,17 @@ visibility answers. Everything else follows upstream.
   `get_google_analytics_events`, dashboard card "GA4 events", page
   "GA4 Events" (`/p/$projectId/ga4-events`). Parameters must be registered in
   GA4 as event-scoped custom dimensions.
+- GA4 report kind `ai_referrals`: sessions, engaged sessions, key events and
+  total users from AI assistants (ChatGPT, Perplexity, Gemini, Copilot,
+  Claude, You.com, Phind, Meta AI, Grok, DeepSeek, Mistral), matched with one
+  PARTIAL_REGEXP on `sessionSource` and grouped by assistant; breakdown by
+  assistant, landing page or date. Hosts and names:
+  `src/server/features/ga4/fork/aiReferralSources.ts`. MCP tool
+  `get_google_analytics_ai_referrals`, dashboard card "AI referrals", page
+  "AI Referrals" (`/p/$projectId/ai-referrals`: daily trend of the top five
+  assistants, table by assistant, top landing pages, conversion rate vs.
+  Organic Search). AI clicks without a referrer count as direct and are
+  missing here.
 - Server logs (AI crawlers): `scripts/fork/server-logs.py` reads a day's
   access log (over SSH or a local .gz), keeps only date, path without query,
   status, bot class and hits, and posts that to `POST /api/fork/server-logs`
@@ -114,6 +129,8 @@ Fork-only files (no upstream conflicts):
 - `src/serverFunctions/ga4Events.ts`, `src/client/features/ga4-events/*`,
   `src/routes/_app/p/$projectId/ga4-events.tsx`,
   `src/server/features/ga4/services/Ga4EventsReport.test.ts`
+- `src/server/features/ga4/fork/*`, `src/serverFunctions/aiReferrals.ts`,
+  `src/client/features/ai-referrals/*`, `src/routes/_app/p/$projectId/ai-referrals.tsx`
 - `src/server/features/server-logs/*`, `src/serverFunctions/serverLogs.ts`,
   `src/server/mcp/tools/get-server-log-stats.ts`, `src/client/features/server-logs/*`,
   `src/routes/_app/p/$projectId/server-logs.tsx`, `src/routes/api/fork/server-logs.ts`,
@@ -168,6 +185,11 @@ Small edits in upstream files (where merge conflicts can appear):
   `src/client/features/ai-visibility/PromptList.tsx` (filter bar + meta table),
   `src/routes/_app/p/$projectId/context.tsx` (`PersonasSection`)
 - `src/server/everyapp/tools.test.ts`: tool count +8
+  `Ga4ReportingService.ts`, `Ga4ReportEnhancements.ts`: `events` report kind;
+  `Ga4ReportDefinitions.ts`, `Ga4ReportingService.ts`: `ai_referrals` report kind
+- `src/server/mcp/tools/google-analytics-tools.ts`: `getGoogleAnalyticsEventsTool`,
+  `getGoogleAnalyticsAiReferralsTool`
+- `src/server/everyapp/tools.test.ts`: tool count +6
 - `src/client/features/backlinks/BacklinksPage.tsx`: `BingBacklinksCard` above the results
 - Sentiment: `aiMatchSentiment`, `aiTrackerForkSettings` appended to both
   `gsc.schema.ts` files and the `src/db/schema.ts` export list;

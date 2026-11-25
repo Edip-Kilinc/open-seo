@@ -12,6 +12,7 @@ import {
   buildGa4ReportRequest,
   getGa4ReportConfiguration,
   type Ga4Channel,
+  type Ga4AiReferralBreakdown,
   type Ga4EventBreakdown,
   type Ga4ReportKind,
 } from "./Ga4ReportDefinitions";
@@ -43,6 +44,7 @@ export type Ga4ReportInput = {
   eventBreakdown?: Ga4EventBreakdown;
   eventParameter?: string;
   eventNames?: string[];
+  aiReferralBreakdown?: Ga4AiReferralBreakdown;
   comparePreviousPeriod?: boolean;
 };
 

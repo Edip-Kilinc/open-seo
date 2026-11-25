@@ -1,4 +1,5 @@
 import type { Ga4RunReportRequest } from "@/server/lib/ga4Client";
+import { aiReferralSourceFilter } from "@/server/features/ga4/fork/aiReferralSources";
 
 export type Ga4Channel = "organic_search" | "all";
 // Fork (all GA4 events): breakdowns for the "events" report.
@@ -7,12 +8,15 @@ export type Ga4EventBreakdown =
   | "event_and_page"
   | "event_and_param"
   | "event_and_source";
+// Fork (AI referrals): breakdowns for the "ai_referrals" report.
+export type Ga4AiReferralBreakdown = "assistant" | "page" | "date";
 
 export type Ga4ReportKind =
   | "landing_pages"
   | "page_performance"
   | "key_events"
   | "events"
+  | "ai_referrals"
   | "traffic_acquisition"
   | "ecommerce_performance"
   | "site_search"
@@ -34,6 +38,7 @@ type Ga4ReportRequestInput = {
   eventBreakdown?: Ga4EventBreakdown;
   eventParameter?: string;
   eventNames?: string[];
+  aiReferralBreakdown?: Ga4AiReferralBreakdown;
 };
 
 const REPORT_DEFINITIONS = {
@@ -70,6 +75,11 @@ const REPORT_DEFINITIONS = {
     dimensions: ["eventName"],
     metrics: ["eventCount", "totalUsers"],
     orderMetric: "eventCount",
+  },
+  ai_referrals: {
+    dimensions: ["sessionSource"],
+    metrics: ["sessions", "engagedSessions", "keyEvents", "totalUsers"],
+    orderMetric: "sessions",
   },
   traffic_acquisition: {
     dimensions: ["sessionDefaultChannelGroup"],
@@ -176,6 +186,11 @@ function reportDimensions(
       dimensions.push(`customEvent:${input.eventParameter ?? ""}`);
     }
   }
+  if (input.kind === "ai_referrals") {
+    const breakdown = input.aiReferralBreakdown ?? "assistant";
+    if (breakdown === "page") dimensions.push("landingPagePlusQueryString");
+    if (breakdown === "date") dimensions.push("date");
+  }
   if (input.kind === "page_performance" && input.includeDate) {
     dimensions.push("date");
   }
@@ -214,6 +229,7 @@ function reportFilter(input: Ga4ReportRequestInput): unknown {
       },
     };
   }
+  if (input.kind === "ai_referrals") return aiReferralSourceFilter();
   const channelFilter =
     input.channel === "organic_search" ? organicFilter() : undefined;
   if (input.kind === "events" && input.eventNames?.length) {
@@ -267,6 +283,9 @@ function effectiveBreakdown(input: Ga4ReportRequestInput): string {
   }
   if (input.kind === "key_events") return input.breakdown ?? "event";
   if (input.kind === "events") return input.eventBreakdown ?? "event";
+  if (input.kind === "ai_referrals") {
+    return input.aiReferralBreakdown ?? "assistant";
+  }
   if (input.kind === "traffic_acquisition") {
     return input.acquisitionBreakdown ?? "channel_group";
   }

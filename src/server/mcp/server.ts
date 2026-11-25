@@ -68,6 +68,7 @@ import {
   getGoogleAnalyticsEcommercePerformanceTool,
   getGoogleAnalyticsKeyEventsTool,
   getGoogleAnalyticsEventsTool,
+  getGoogleAnalyticsAiReferralsTool,
   getGoogleAnalyticsMeasurementHealthTool,
   getGoogleAnalyticsOrganicLandingPagesTool,
   getGoogleAnalyticsOrganicOverviewTool,
@@ -348,6 +349,7 @@ export function registerOpenSeoTools(
   register(getGoogleAnalyticsPagePerformanceTool);
   register(getGoogleAnalyticsKeyEventsTool);
   register(getGoogleAnalyticsEventsTool);
+  register(getGoogleAnalyticsAiReferralsTool);
   register(getSearchOpportunitiesTool);
   register(getGoogleAnalyticsOrganicOverviewTool);
   register(getGoogleAnalyticsTrafficAcquisitionTool);
