@@ -25,6 +25,7 @@ import {
 import { runFactCheckStep } from "@/server/features/ai-visibility/fork/factCheckStep";
 import { runAiResearchSetup } from "@/server/features/ai-visibility/services/aiResearchKeywords";
 import { classifyRunSentiment } from "@/server/features/ai-visibility/fork/sentimentStep";
+import { AeoTaskService } from "@/server/features/aeo-tasks/AeoTaskService";
 import type { BillingCustomerContext } from "@/server/billing/subscription";
 import { AI_TRACKING_HOLD_TTL_MS } from "@/server/lib/dataforseo";
 import { describeError } from "@/server/lib/errors";
@@ -302,6 +303,16 @@ export class AiVisibilityWorkflow extends WorkflowEntrypoint<
     } catch (error) {
       console.warn(
         `[ai-visibility] ${runId} sentiment: ${describeError(error)}`,
+      );
+    }
+    // Fork (AEO tasks): free rules over this project's rows; never fails the run.
+    try {
+      await pgStep(step, "fork-aeo-tasks", FREE_STEP, () =>
+        AeoTaskService.refreshForRun(runId),
+      );
+    } catch (error) {
+      console.warn(
+        `[ai-visibility] ${runId} aeo-tasks: ${describeError(error)}`,
       );
     }
   }

@@ -48,6 +48,12 @@ import {
   listProjectFactsTool,
   saveProjectFactTool,
 } from "@/server/mcp/tools/fork-fact-check";
+import {
+  draftAeoTaskTool,
+  getAeoTaskTool,
+  listAeoTasksTool,
+  updateAeoTaskStatusTool,
+} from "@/server/mcp/tools/fork-aeo-tasks";
 import { getBingBacklinksTool } from "@/server/mcp/tools/get-bing-backlinks";
 import { getBacklinksOverviewTool } from "@/server/mcp/tools/get-backlinks-overview";
 import { getBacklinksProfileTool } from "@/server/mcp/tools/get-backlinks-profile";
@@ -341,6 +347,10 @@ export function registerOpenSeoTools(
   register(listProjectFactsTool);
   register(saveProjectFactTool);
   register(listFactFindingsTool);
+  register(listAeoTasksTool);
+  register(getAeoTaskTool);
+  register(updateAeoTaskStatusTool);
+  register(draftAeoTaskTool);
   register(getBingBacklinksTool);
   register(listGoogleAnalyticsPropertiesTool);
   register(setGoogleAnalyticsPropertyTool);

@@ -106,6 +106,11 @@ const projectNavItems = [
     icon: ShieldCheck,
   },
   {
+    to: "/p/$projectId/ai-visibility/tasks" as const,
+    label: "AEO Tasks",
+    icon: ListChecks,
+  },
+  {
     to: "/p/$projectId/prompt-explorer" as const,
     label: "Prompt Explorer",
     icon: MessageSquare,
@@ -174,6 +179,7 @@ export function getProjectNavGroups(projectId: string) {
         byPath("/p/$projectId/prompt-explorer"),
         byPath("/p/$projectId/ai-visibility"),
         byPath("/p/$projectId/ai-visibility/fact-check"),
+        byPath("/p/$projectId/ai-visibility/tasks"),
       ],
     },
     {

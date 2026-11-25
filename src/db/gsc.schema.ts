@@ -317,3 +317,95 @@ export const aiTrackerForkSettings = sqliteTable("ai_tracker_fork_settings", {
     .notNull()
     .default(true),
 });
+
+// Fork (AEO tasks): one task per (project, topic_key). Done or dismissed tasks
+// stay, so the same topic is never opened again. See
+// drizzle/sqlite/9005_fork_aeo_tasks.sql.
+export const aeoTasks = sqliteTable(
+  "aeo_tasks",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    type: text("type", {
+      enum: [
+        "citation_gap",
+        "weak_prompt",
+        "missing_page",
+        "refresh_page",
+        "third_party",
+        "fact_error",
+        "negative_sentiment",
+      ],
+    }).notNull(),
+    topicKey: text("topic_key").notNull(),
+    title: text("title").notNull(),
+    rationale: text("rationale").notNull(),
+    // One step per line, written by the weekly formulation.
+    steps: text("steps"),
+    priority: integer("priority").notNull(),
+    priorityBreakdown: text("priority_breakdown").notNull(),
+    status: text("status", {
+      enum: ["open", "in_progress", "done", "dismissed"],
+    })
+      .notNull()
+      .default("open"),
+    mentionRateBefore: real("mention_rate_before"),
+    mentionRateAfter: real("mention_rate_after"),
+    formulatedAt: text("formulated_at"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+    doneAt: text("done_at"),
+  },
+  (table) => [
+    uniqueIndex("aeo_tasks_project_topic_idx").on(
+      table.projectId,
+      table.topicKey,
+    ),
+    index("aeo_tasks_project_status_idx").on(
+      table.projectId,
+      table.status,
+      table.priority,
+    ),
+  ],
+);
+
+export const aeoTaskEvidence = sqliteTable(
+  "aeo_task_evidence",
+  {
+    id: text("id").primaryKey(),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => aeoTasks.id, { onDelete: "cascade" }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    kind: text("kind", {
+      enum: ["prompt", "answer", "source", "gsc_query", "gsc_page", "fact"],
+    }).notNull(),
+    refId: text("ref_id"),
+    value: text("value"),
+  },
+  (table) => [index("aeo_task_evidence_task_idx").on(table.taskId)],
+);
+
+export const aeoTaskDrafts = sqliteTable(
+  "aeo_task_drafts",
+  {
+    id: text("id").primaryKey(),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => aeoTasks.id, { onDelete: "cascade" }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    markdown: text("markdown").notNull(),
+    model: text("model").notNull(),
+    costUsd: real("cost_usd").notNull(),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [
+    index("aeo_task_drafts_task_idx").on(table.taskId, table.createdAt),
+  ],
+);
