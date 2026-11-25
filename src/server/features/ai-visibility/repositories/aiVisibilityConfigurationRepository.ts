@@ -4,6 +4,7 @@ import { runBatch } from "@/db/runBatch";
 import { normalizeAiSuggestion } from "@/shared/ai-prompt-suggestions";
 import { aiTrackers, aiPrompts, projects } from "@/db/schema";
 import type { aiRuns, aiObservations } from "@/db/schema";
+import { copyPromptMeta } from "@/server/features/personas/PersonaRepository";
 
 export type TrackerRow = typeof aiTrackers.$inferSelect;
 export type PromptRow = typeof aiPrompts.$inferSelect;
@@ -13,6 +14,8 @@ type Tx = Parameters<Parameters<typeof runBatch>[0]>[0];
 export interface ConfigurationRows {
   tracker: TrackerRow;
   prompts: PromptRow[];
+  /** Fork (personas): prompts re-created by an edit, to copy their meta. */
+  replaced?: { from: string; to: string }[];
 }
 
 export async function getTracker(projectId: string) {
@@ -77,6 +80,7 @@ export function writeConfiguration(tx: Tx, rows: ConfigurationRows) {
           },
         }),
     ),
+    ...copyPromptMeta(tx, rows.replaced ?? []),
   ];
 }
 

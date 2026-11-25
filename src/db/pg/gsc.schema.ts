@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   index,
   integer,
   pgTable,
@@ -8,6 +9,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { organization } from "./better-auth-schema";
 import { projects } from "./app.schema";
+import { aiPrompts } from "./ai-visibility.schema";
 
 // See src/db/pg/app.schema.ts for why timestamps are ISO-8601 UTC text.
 const isoNow = sql`to_char(now() AT TIME ZONE 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
@@ -148,5 +150,101 @@ export const serverLogDaily = pgTable(
       table.status,
       table.bot,
     ),
+  ],
+);
+
+// Fork (personas). Mirrors src/db/gsc.schema.ts.
+export const projectPersonas = pgTable(
+  "project_personas",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description").notNull().default(""),
+    createdAt: text("created_at").notNull().default(isoNow),
+    updatedAt: text("updated_at").notNull().default(isoNow),
+  },
+  (table) => [index("project_personas_project_idx").on(table.projectId)],
+);
+
+export const aiPromptMeta = pgTable(
+  "ai_prompt_meta",
+  {
+    promptId: text("prompt_id")
+      .primaryKey()
+      .references(() => aiPrompts.id, { onDelete: "cascade" }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    personaId: text("persona_id").references(() => projectPersonas.id, {
+      onDelete: "set null",
+    }),
+    intent: text("intent", {
+      enum: [
+        "awareness",
+        "consideration",
+        "comparison",
+        "recommendation",
+        "purchase",
+        "brand",
+      ],
+    }),
+    stage: text("stage", {
+      enum: ["problem", "solution", "comparison", "vendor", "brand"],
+    }),
+    branded: boolean("branded"),
+    source: text("source", {
+      enum: ["manual", "research", "persona_generator"],
+    })
+      .notNull()
+      .default("manual"),
+  },
+  (table) => [
+    index("ai_prompt_meta_project_idx").on(table.projectId, table.personaId),
+  ],
+);
+
+export const aiPromptTags = pgTable(
+  "ai_prompt_tags",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    normalizedName: text("normalized_name").notNull(),
+    color: text("color"),
+    createdAt: text("created_at").notNull().default(isoNow),
+  },
+  (table) => [
+    uniqueIndex("ai_prompt_tags_project_name_idx").on(
+      table.projectId,
+      table.normalizedName,
+    ),
+  ],
+);
+
+export const aiPromptTagAssignments = pgTable(
+  "ai_prompt_tag_assignments",
+  {
+    promptId: text("prompt_id")
+      .notNull()
+      .references(() => aiPrompts.id, { onDelete: "cascade" }),
+    tagId: text("tag_id")
+      .notNull()
+      .references(() => aiPromptTags.id, { onDelete: "cascade" }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    createdAt: text("created_at").notNull().default(isoNow),
+  },
+  (table) => [
+    uniqueIndex("ai_prompt_tag_assignments_unique_idx").on(
+      table.promptId,
+      table.tagId,
+    ),
+    index("ai_prompt_tag_assignments_tag_idx").on(table.projectId, table.tagId),
   ],
 );

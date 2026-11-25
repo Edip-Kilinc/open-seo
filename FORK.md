@@ -40,6 +40,24 @@ GA4 events (not only key events). Everything else follows upstream.
   Bot classes: `src/server/features/server-logs/serverLogBots.ts` and the
   script (keep both in step). The runtime itself cannot use SSH, so the
   script runs on a host with access to the logs (see the script's header).
+- Personas, intent, buyer stage and tags on AI prompts: tables
+  `project_personas` (max 8 per project), `ai_prompt_meta` (one row per
+  `ai_prompts` row: persona, intent, stage, branded override, source),
+  `ai_prompt_tags`, `ai_prompt_tag_assignments`, all with `project_id`. The
+  service checks prompt, persona and tag IDs against the project before every
+  write. An edited prompt is archived and re-created upstream; the new row gets
+  the old row's meta and tags. Section "Personas" on the context page (CRUD,
+  "Suggest personas", per persona "Suggest prompts" + "Track", coverage line:
+  persona/stage without prompts, branded share > 30 %). Prompt list: filter by
+  persona/intent/stage/tag and a table to set them. AI visibility results
+  (app, MCP results/sources/export) take optional `personaId`, `intent`,
+  `stage`, `tagId`. MCP tools `list_personas`, `save_persona`,
+  `generate_persona_prompts` (one billed OpenRouter call, returns suggestions,
+  saves nothing), `tag_ai_prompts`. Generator calls take `maxCostUsd` and are
+  refused when `PERSONA_GENERATION_MAX_COST_USD` ($0.05, upper bound per call)
+  is higher; the app asks for confirmation with that estimate first. "Track"
+  saves through `TrackerPatchReview` (tracking cost review). Limits: 8
+  personas per project, 15 suggested prompts per persona.
 
 Fork-only files (no upstream conflicts):
 
@@ -61,14 +79,18 @@ Fork-only files (no upstream conflicts):
   `src/server/mcp/tools/get-server-log-stats.ts`, `src/client/features/server-logs/*`,
   `src/routes/_app/p/$projectId/server-logs.tsx`, `src/routes/api/fork/server-logs.ts`,
   `scripts/fork/server-logs.py`, `drizzle/sqlite/9002_fork_server_logs.sql`
+- `src/server/features/personas/*`, `src/serverFunctions/personas.ts`,
+  `src/types/schemas/personas.ts`, `src/client/features/personas/*`,
+  `src/server/mcp/tools/fork-personas.ts`, `drizzle/sqlite/9003_fork_personas.sql`
 - `.github/workflows/fork-image.yml`, `FORK.md`
 
 Small edits in upstream files (where merge conflicts can appear):
 
 - `src/db/gsc.schema.ts`, `src/db/pg/gsc.schema.ts`: `bingConnections`,
   `clarityConnections`, `claritySnapshots`, `serverLogSources`,
-  `serverLogDaily` appended
-- `src/db/schema.ts`: the three fork tables in the export list
+  `serverLogDaily`, `projectPersonas`, `aiPromptMeta`, `aiPromptTags`,
+  `aiPromptTagAssignments` appended (plus an `aiPrompts` import)
+- `src/db/schema.ts`: the fork tables in the export list
 - `src/server.ts`: Clarity snapshot call in the daily cron branch
 - `src/server/mcp/server.ts`: import + `register(...)` per fork tool
 - `src/server/lib/setup-status.ts`: `checkBing()`, `checkClarity()`, `checkServerLogs()`
@@ -78,12 +100,20 @@ Small edits in upstream files (where merge conflicts can appear):
 - `src/server/features/ga4/services/Ga4ReportDefinitions.ts`,
   `Ga4ReportingService.ts`, `Ga4ReportEnhancements.ts`: `events` report kind
 - `src/server/mcp/tools/google-analytics-tools.ts`: `getGoogleAnalyticsEventsTool`
-- `src/server/everyapp/tools.test.ts`: tool count +5
+- `src/server/everyapp/tools.test.ts`: tool count +9
+- Personas: `ai-visibility/repositories/aiVisibilityConfigurationRepository.ts`
+  (`replaced` on `ConfigurationRows`, `copyPromptMeta` in `writeConfiguration`),
+  `ai-visibility/services/aiVisibilityConfiguration.ts` (`applyPrompts` records
+  old → new prompt ID), `ai-visibility/services/aiVisibilityResults.ts` (meta
+  filter in `loadAiResultSet`), `src/types/schemas/ai-visibility.ts`
+  (`...promptMetaFilterShape` in `aiResultsSchema`),
+  `src/client/features/ai-visibility/PromptList.tsx` (filter bar + meta table),
+  `src/routes/_app/p/$projectId/context.tsx` (`PersonasSection`)
 - `src/client/features/backlinks/BacklinksPage.tsx`: `BingBacklinksCard` above the results
 
 ## Migration
 
-The SQLite migrations are hand-written and numbered `9000_…` to `9002_…` so it never
+The SQLite migrations are hand-written and numbered `9000_…` to `9003_…` so it never
 collides with an upstream name. D1/celld apply every file not yet applied, so
 later upstream migrations (`0069_…`) still run. It is not in drizzle's
 `meta/_journal.json`; do not run `pnpm db:generate` in the fork without

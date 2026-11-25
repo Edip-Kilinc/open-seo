@@ -23,6 +23,7 @@ import {
 } from "../repositories/AiVisibilityRepository";
 import type { ObservationWithPrompt } from "../repositories/AiVisibilityRepository";
 import { markdownToText } from "../providers/dataforseoEvidence";
+import { PersonaService } from "@/server/features/personas/PersonaService";
 import { AiVisibilityError, publicAiAnswerError } from "./aiVisibilityErrors";
 import {
   aiBrandNames,
@@ -124,8 +125,14 @@ async function loadAiResultSet(
         ? [run.id]
         : [];
   const observations = await repo.getObservations(runIds, input.promptId);
+  // Fork (personas): persona, intent, stage and tag filters.
+  const metaIds = await PersonaService.matchingPromptIds(
+    input.projectId,
+    input,
+  );
   const scoped = observations.filter(
     (o) =>
+      (!metaIds || metaIds.has(o.promptId)) &&
       (!input.topic || o.topic === input.topic) &&
       (!input.engines || input.engines.includes(o.engine)) &&
       (input.branded === "all" ||

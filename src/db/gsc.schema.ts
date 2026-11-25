@@ -8,6 +8,7 @@ import {
 import { sql } from "drizzle-orm";
 import { organization } from "./better-auth-schema";
 import { projects } from "./app.schema";
+import { aiPrompts } from "./ai-visibility.schema";
 
 // Connected Google Search Console property per project.
 // OAuth tokens live in the better-auth `account` table under providerId
@@ -171,5 +172,112 @@ export const serverLogDaily = sqliteTable(
       table.status,
       table.bot,
     ),
+  ],
+);
+
+// Fork (personas): who a project's AI prompts are for. See FORK.md.
+export const projectPersonas = sqliteTable(
+  "project_personas",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description").notNull().default(""),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`(current_timestamp)`),
+    updatedAt: text("updated_at")
+      .notNull()
+      .default(sql`(current_timestamp)`),
+  },
+  (table) => [index("project_personas_project_idx").on(table.projectId)],
+);
+
+// Fork (personas): persona, intent and stage of an AI prompt. Kept out of
+// ai_prompts so the upstream table stays untouched.
+export const aiPromptMeta = sqliteTable(
+  "ai_prompt_meta",
+  {
+    promptId: text("prompt_id")
+      .primaryKey()
+      .references(() => aiPrompts.id, { onDelete: "cascade" }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    personaId: text("persona_id").references(() => projectPersonas.id, {
+      onDelete: "set null",
+    }),
+    intent: text("intent", {
+      enum: [
+        "awareness",
+        "consideration",
+        "comparison",
+        "recommendation",
+        "purchase",
+        "brand",
+      ],
+    }),
+    stage: text("stage", {
+      enum: ["problem", "solution", "comparison", "vendor", "brand"],
+    }),
+    // Null: detect from the prompt text and the project's brand.
+    branded: integer("branded", { mode: "boolean" }),
+    source: text("source", {
+      enum: ["manual", "research", "persona_generator"],
+    })
+      .notNull()
+      .default("manual"),
+  },
+  (table) => [
+    index("ai_prompt_meta_project_idx").on(table.projectId, table.personaId),
+  ],
+);
+
+export const aiPromptTags = sqliteTable(
+  "ai_prompt_tags",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    normalizedName: text("normalized_name").notNull(),
+    color: text("color"),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`(current_timestamp)`),
+  },
+  (table) => [
+    uniqueIndex("ai_prompt_tags_project_name_idx").on(
+      table.projectId,
+      table.normalizedName,
+    ),
+  ],
+);
+
+export const aiPromptTagAssignments = sqliteTable(
+  "ai_prompt_tag_assignments",
+  {
+    promptId: text("prompt_id")
+      .notNull()
+      .references(() => aiPrompts.id, { onDelete: "cascade" }),
+    tagId: text("tag_id")
+      .notNull()
+      .references(() => aiPromptTags.id, { onDelete: "cascade" }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`(current_timestamp)`),
+  },
+  (table) => [
+    uniqueIndex("ai_prompt_tag_assignments_unique_idx").on(
+      table.promptId,
+      table.tagId,
+    ),
+    index("ai_prompt_tag_assignments_tag_idx").on(table.projectId, table.tagId),
   ],
 );

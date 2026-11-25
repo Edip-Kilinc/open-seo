@@ -19,6 +19,11 @@ import {
   promptHasResults,
 } from "./PromptInventory";
 import { AiQueryError, aiRunResultsQueryOptions } from "./shared";
+import {
+  PromptMetaFilterBar,
+  PromptMetaTable,
+  usePromptMeta,
+} from "@/client/features/personas/PromptMetaControls"; // Fork (personas)
 
 const BRANDED_FILTERS = [
   { value: BrandedFilter.All, icon: null, label: "All" },
@@ -52,6 +57,7 @@ export function PromptList({
     BrandedFilter.All,
   );
   const results = useQuery(aiRunResultsQueryOptions(projectId, currentRun?.id));
+  const meta = usePromptMeta(projectId); // Fork (personas)
   const exportMutation = useMutation({
     mutationFn: (format: "json" | "csv") =>
       exportAiVisibilityData({
@@ -78,7 +84,9 @@ export function PromptList({
   });
   // Archiving keeps a prompt's history for when it is added back; archived
   // prompts are not listed.
-  const prompts = state.prompts.filter((prompt) => !prompt.archived);
+  const prompts = state.prompts.filter(
+    (prompt) => !prompt.archived && meta.matches(prompt.id),
+  );
   return (
     <>
       <DataTableToolbar
@@ -111,6 +119,7 @@ export function PromptList({
           value={brandedFilter}
           onChange={setBrandedFilter}
         />
+        <PromptMetaFilterBar meta={meta} />
       </DataTableToolbar>
       {results.isError && (
         <AiQueryError
@@ -145,6 +154,7 @@ export function PromptList({
         onReduce={onReduce}
         onReview={onReview}
       />
+      <PromptMetaTable meta={meta} prompts={prompts} />
     </>
   );
 }

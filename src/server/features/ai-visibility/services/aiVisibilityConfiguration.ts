@@ -204,11 +204,13 @@ function applyPrompts(
       updated++;
     }
     const archived = rows.prompts.find((p) => p.archived && p.text === text);
+    const id = archived?.id ?? crypto.randomUUID();
+    // Fork (personas): the new prompt keeps the edited prompt's meta and tags.
+    if (existing) (rows.replaced ??= []).push({ from: existing.id, to: id });
     if (archived) {
       Object.assign(archived, { archived: false, topic, paused });
       touched.add(archived.id);
     } else {
-      const id = crypto.randomUUID();
       touched.add(id);
       rows.prompts.push({
         id,

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { promptMetaFilterShape } from "./personas";
 import { scheduleTimeSchema } from "./schedule-time";
 
 export const aiEngineSchema = z.enum([
@@ -143,6 +144,7 @@ export const aiResultsSchema = aiProjectSchema.extend({
       "Use false for the initial review, overall sources and branded diagnostics. True restricts rows to answers where a competitor appears and your brand is absent; an empty gap subset does not mean answer details are missing.",
     ),
   branded: z.enum(["all", "neutral", "branded"]).default("neutral"),
+  ...promptMetaFilterShape, // Fork (personas)
   cursor: z
     .string()
     .regex(/^\d+$/)
