@@ -190,6 +190,18 @@ from GA4. Everything else follows upstream.
   `get_brand_memory` (sections + accepted notes only),
   `propose_brand_memory_note`.
 
+- Portal gateway: `POST /api/fork/v1/tools/{name}` runs one MCP tool for the
+  Webwavers portal's BFF. Body = the tool's arguments, response = its
+  `structuredContent` as JSON, errors as `{ error, error_description }` with
+  status. Auth is the same org-bound `oseo_` API key as `/mcp`, checked by
+  the same function (`authenticateMcpApiKey`). Only an allowlist of tools
+  (`src/server/mcp/fork-portal-gateway.ts`) is reachable; nothing destructive
+  except `save_keywords` and `update_project_context`, enforced when the
+  module loads. New read tools: `get_dashboard`, `get_audit_summary`,
+  `list_local_trackers`, `get_local_tracker`, `get_persona_coverage`,
+  `get_ai_sentiment_summary` (own brand by prompt topic × engine and by
+  week). Spec: `docs/maintainers/specs/fork-portal-gateway.md`.
+
 Fork-only files (no upstream conflicts):
 
 - `src/server/lib/bingClient.ts`
@@ -236,6 +248,10 @@ Fork-only files (no upstream conflicts):
   `src/client/features/aeo-tasks/*`,
   `src/routes/_app/p/$projectId/ai-visibility/tasks.tsx`,
   `drizzle/sqlite/9005_fork_aeo_tasks.sql`
+- `src/routes/api/fork/v1.tools.$name.ts`, `src/server/mcp/fork-portal-gateway.ts`
+  (+ test), `src/server/mcp/tools/fork-portal.ts` (+ test),
+  `src/server/features/ai-visibility/fork/sentimentSummary.ts`,
+  `docs/maintainers/specs/fork-portal-gateway.md`
 - `.github/workflows/fork-image.yml`, `FORK.md`
 - `src/server/lib/dataforseo/fork-serp-questions.ts` (+ test),
   `src/server/features/ai-visibility/fork/promptResearchSerp.ts`,
@@ -330,6 +346,13 @@ Small edits in upstream files (where merge conflicts can appear):
   (mock); `src/server.ts` (daily cron call); `src/server/mcp/server.ts`
   (4 registers); `src/client/navigation/items.ts` (one entry);
   `src/server/everyapp/tools.test.ts` (tool count +4, now 100)
+
+- Portal gateway: `src/server/mcp/api-key-auth.ts` (key check moved into
+  `authenticateMcpApiKey`, `handleMcpApiKeyRequest` calls it);
+  `src/server/mcp/server.ts` (6 registers); `src/server/everyapp/tools.test.ts`
+  (tool count +6, now 115); `/* eslint-disable max-lines */` with a fork note
+  at the top of `src/server/mcp/server.ts`, `src/db/gsc.schema.ts` and
+  `src/db/pg/gsc.schema.ts` (the fork additions push them past 400 lines)
 
 ## Migration
 

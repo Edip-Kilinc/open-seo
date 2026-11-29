@@ -88,6 +88,7 @@ import { Route as AppPProjectIdSettingsIndexRouteImport } from './routes/_app/p/
 import { Route as AppPProjectIdSettingsContextRouteImport } from './routes/_app/p/$projectId/settings/context'
 import { Route as AppPProjectIdSettingsIntegrationsRouteImport } from './routes/_app/p/$projectId/settings/integrations'
 import { Route as ApiForkReportsIdPdfRouteImport } from './routes/api/fork/reports.$id.pdf'
+import { Route as ApiForkV1ToolsNameRouteImport } from './routes/api/fork/v1.tools.$name'
 import { Route as ReportMapGrantZXYRouteImport } from './routes/report-map/$grant/$z/$x/$y'
 import { Route as AppPProjectIdAiVisibilityPromptsPromptIdRouteImport } from './routes/_app/p/$projectId/ai-visibility/prompts/$promptId'
 import { Route as AppPProjectIdAuditIssuesResultIdRouteImport } from './routes/_app/p/$projectId/audit/issues/$resultId'
@@ -509,6 +510,11 @@ const ApiForkReportsIdPdfRoute = ApiForkReportsIdPdfRouteImport.update({
   path: '/api/fork/reports/$id/pdf',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiForkV1ToolsNameRoute = ApiForkV1ToolsNameRouteImport.update({
+  id: '/api/fork/v1/tools/$name',
+  path: '/api/fork/v1/tools/$name',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReportMapGrantZXYRoute = ReportMapGrantZXYRouteImport.update({
   id: '/report-map/$grant/$z/$x/$y',
   path: '/report-map/$grant/$z/$x/$y',
@@ -604,6 +610,7 @@ export interface FileRoutesByFullPath {
   '/p/$projectId/settings/context': typeof AppPProjectIdSettingsContextRoute
   '/p/$projectId/settings/integrations': typeof AppPProjectIdSettingsIntegrationsRoute
   '/api/fork/reports/$id/pdf': typeof ApiForkReportsIdPdfRoute
+  '/api/fork/v1/tools/$name': typeof ApiForkV1ToolsNameRoute
   '/report-map/$grant/$z/$x/$y': typeof ReportMapGrantZXYRoute
   '/p/$projectId/ai-visibility/': typeof AppPProjectIdAiVisibilityIndexRoute
   '/p/$projectId/audit/': typeof AppPProjectIdAuditIndexRoute
@@ -680,6 +687,7 @@ export interface FileRoutesByTo {
   '/p/$projectId/settings/context': typeof AppPProjectIdSettingsContextRoute
   '/p/$projectId/settings/integrations': typeof AppPProjectIdSettingsIntegrationsRoute
   '/api/fork/reports/$id/pdf': typeof ApiForkReportsIdPdfRoute
+  '/api/fork/v1/tools/$name': typeof ApiForkV1ToolsNameRoute
   '/report-map/$grant/$z/$x/$y': typeof ReportMapGrantZXYRoute
   '/p/$projectId/ai-visibility': typeof AppPProjectIdAiVisibilityIndexRoute
   '/p/$projectId/audit': typeof AppPProjectIdAuditIndexRoute
@@ -766,6 +774,7 @@ export interface FileRoutesById {
   '/_app/p/$projectId/settings/context': typeof AppPProjectIdSettingsContextRoute
   '/_app/p/$projectId/settings/integrations': typeof AppPProjectIdSettingsIntegrationsRoute
   '/api/fork/reports/$id/pdf': typeof ApiForkReportsIdPdfRoute
+  '/api/fork/v1/tools/$name': typeof ApiForkV1ToolsNameRoute
   '/report-map/$grant/$z/$x/$y': typeof ReportMapGrantZXYRoute
   '/_app/p/$projectId/ai-visibility/': typeof AppPProjectIdAiVisibilityIndexRoute
   '/_app/p/$projectId/audit/': typeof AppPProjectIdAuditIndexRoute
@@ -850,6 +859,7 @@ export interface FileRouteTypes {
     | '/p/$projectId/settings/context'
     | '/p/$projectId/settings/integrations'
     | '/api/fork/reports/$id/pdf'
+    | '/api/fork/v1/tools/$name'
     | '/report-map/$grant/$z/$x/$y'
     | '/p/$projectId/ai-visibility/'
     | '/p/$projectId/audit/'
@@ -926,6 +936,7 @@ export interface FileRouteTypes {
     | '/p/$projectId/settings/context'
     | '/p/$projectId/settings/integrations'
     | '/api/fork/reports/$id/pdf'
+    | '/api/fork/v1/tools/$name'
     | '/report-map/$grant/$z/$x/$y'
     | '/p/$projectId/ai-visibility'
     | '/p/$projectId/audit'
@@ -1011,6 +1022,7 @@ export interface FileRouteTypes {
     | '/_app/p/$projectId/settings/context'
     | '/_app/p/$projectId/settings/integrations'
     | '/api/fork/reports/$id/pdf'
+    | '/api/fork/v1/tools/$name'
     | '/report-map/$grant/$z/$x/$y'
     | '/_app/p/$projectId/ai-visibility/'
     | '/_app/p/$projectId/audit/'
@@ -1051,6 +1063,7 @@ export interface RootRouteChildren {
   ApiGa4OauthCallbackRoute: typeof ApiGa4OauthCallbackRoute
   ApiGscOauthCallbackRoute: typeof ApiGscOauthCallbackRoute
   ApiForkReportsIdPdfRoute: typeof ApiForkReportsIdPdfRoute
+  ApiForkV1ToolsNameRoute: typeof ApiForkV1ToolsNameRoute
   ReportMapGrantZXYRoute: typeof ReportMapGrantZXYRoute
   ApiLocalSeoMapsProjectIdZXYRoute: typeof ApiLocalSeoMapsProjectIdZXYRoute
 }
@@ -1610,6 +1623,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiForkReportsIdPdfRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/fork/v1/tools/$name': {
+      id: '/api/fork/v1/tools/$name'
+      path: '/api/fork/v1/tools/$name'
+      fullPath: '/api/fork/v1/tools/$name'
+      preLoaderRoute: typeof ApiForkV1ToolsNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/report-map/$grant/$z/$x/$y': {
       id: '/report-map/$grant/$z/$x/$y'
       path: '/report-map/$grant/$z/$x/$y'
@@ -1877,6 +1897,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiGa4OauthCallbackRoute: ApiGa4OauthCallbackRoute,
   ApiGscOauthCallbackRoute: ApiGscOauthCallbackRoute,
   ApiForkReportsIdPdfRoute: ApiForkReportsIdPdfRoute,
+  ApiForkV1ToolsNameRoute: ApiForkV1ToolsNameRoute,
   ReportMapGrantZXYRoute: ReportMapGrantZXYRoute,
   ApiLocalSeoMapsProjectIdZXYRoute: ApiLocalSeoMapsProjectIdZXYRoute,
 }

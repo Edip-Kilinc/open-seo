@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- fork: the appended fork tables push past 400 (FORK.md) */
 import { sql } from "drizzle-orm";
 import {
   boolean,
